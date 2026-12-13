@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
+import time
 import urllib.error
 import urllib.request
 from typing import Any
@@ -19,6 +21,16 @@ UA = (
 
 class FeedError(RuntimeError):
     pass
+
+
+def ssl_context() -> ssl.SSLContext:
+    """Prefer certifi's CA bundle when the host has no system roots."""
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
 
 
 def _get(url: str, timeout: int = 40) -> Any:
@@ -36,7 +48,7 @@ def _get(url: str, timeout: int = 40) -> Any:
         method="GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
             return json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         raise FeedError(f"HTTP {exc.code} for {url}") from exc
@@ -60,6 +72,7 @@ def pull_sporty(config: dict[str, Any]) -> list[dict[str, Any]]:
     """Pull every configured sport page. Returns normalised fixtures, not bets."""
     urls = sporty_urls()
     sports_payload = _get(urls["sports"])
+    time.sleep(1.0)
     listed = {
         str(row.get("name") or ""): str(row.get("id") or "")
         for row in (sports_payload.get("data") or [])
@@ -67,8 +80,7 @@ def pull_sporty(config: dict[str, Any]) -> list[dict[str, Any]]:
     }
     pages = config.get("pages") or {}
     markets = config.get("markets") or {}
-    fixtures: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    fixtures: dict[str, dict[str, Any]] = {}
     for sport in config.get("sports") or []:
         sid = listed.get(str(sport))
         if not sid:
@@ -81,6 +93,13 @@ def pull_sporty(config: dict[str, Any]) -> list[dict[str, Any]]:
                     f"&pageSize=100&pageNum={page}"
                 )
                 payload = _get(url)
+                # Sporty rate-limits bursts (bizCode 19411); pace and back off.
+                retries = 0
+                while isinstance(payload, dict) and str(payload.get("bizCode")) == "19411" and retries < 4:
+                    retries += 1
+                    time.sleep(2 * retries)
+                    payload = _get(url)
+                time.sleep(1.0)
                 tours = ((payload.get("data") or {}).get("tournaments") or [])
                 if not tours:
                     break
@@ -91,11 +110,11 @@ def pull_sporty(config: dict[str, Any]) -> list[dict[str, Any]]:
                         if not isinstance(event, dict):
                             continue
                         event_id = str(event.get("eventId") or "")
-                        if not event_id or event_id in seen:
+                        if not event_id:
                             continue
-                        seen.add(event_id)
-                        fixtures.append(
-                            {
+                        row = fixtures.get(event_id)
+                        if row is None:
+                            row = {
                                 "provider": "sporty",
                                 "eventId": event_id,
                                 "sport": sport,
@@ -104,10 +123,24 @@ def pull_sporty(config: dict[str, Any]) -> list[dict[str, Any]]:
                                 "tournament": str(tour.get("name") or ""),
                                 "startMs": int(event.get("estimateStartTime") or 0),
                                 "marketId": str(market_id),
-                                "markets": event.get("markets") or [],
+                                "markets": [],
                             }
-                        )
-    return fixtures
+                            fixtures[event_id] = row
+                        # The same event appears once per requested market; merge.
+                        # Key must include the specifier: one market id (e.g. 18)
+                        # carries many lines (total=0.5 ... total=5.5).
+                        def _key(m: dict) -> tuple[str, str]:
+                            return (
+                                str(m.get("id") or m.get("marketId") or ""),
+                                str(m.get("specifier") or ""),
+                            )
+
+                        existing_keys = {_key(m) for m in row["markets"] if isinstance(m, dict)}
+                        for market in event.get("markets") or []:
+                            if isinstance(market, dict) and _key(market) not in existing_keys:
+                                row["markets"].append(market)
+                                existing_keys.add(_key(market))
+    return list(fixtures.values())
 
 
 def pull_1xbet(config: dict[str, Any]) -> list[dict[str, Any]]:

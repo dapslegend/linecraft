@@ -1,4 +1,8 @@
-"""Pull the configured book, research with Grok, and share. Never stake."""
+"""Pull the configured book, research form, and share. Never stake.
+
+Sporty supplies the live grid and the share code. Research is either ESPN
+last-five goals form (Over/Under only) or Grok web research, per config.
+"""
 
 from __future__ import annotations
 
@@ -91,11 +95,90 @@ def selections_from_keeps(keeps: list[dict], fixtures: list[dict] | None = None)
     return ready
 
 
+def _espn_ready(config: dict, board: list[dict], args) -> tuple[list[dict], list[dict]]:
+    """Research Over/Under goals from ESPN form, then bind Sporty grid ids."""
+    from linecraft import espn, totals
+
+    settings = dict(config.get("espn") or {})
+    if not settings.get("enabled", True):
+        return [], []
+    leagues = args.leagues.split(",") if args.leagues else list(settings.get("leagues") or espn.DEFAULT_LEAGUES)
+    leagues = [code.strip() for code in leagues if code.strip()]
+    day = args.date or str(settings.get("day") or "") or None
+    span = int(args.span if args.span is not None else (settings.get("span") if settings.get("span") is not None else 1))
+    line = float(args.line if args.line is not None else settings.get("line") or 2.5)
+    last_n = int(settings.get("last_n") or 5)
+    edge = args.edge or bool(settings.get("edge", False))
+    target = float(args.target_odds if args.target_odds is not None else settings.get("target_odds") or 0)
+    technique = str(args.technique or settings.get("technique") or "hitcount").casefold()
+    cap = int(config.get("max_legs") or 10)
+    fixtures = espn.pull_fixtures(leagues, day, span)
+    print(f"ESPN_FIXTURES {len(fixtures)} leagues={len(leagues)} technique={technique} target={target:g}", flush=True)
+    if technique == "dna2":
+        keeps, ready = totals.dna2_ticket(fixtures, board)
+    elif technique == "dna":
+        keeps, ready = totals.dna_ticket(fixtures, board)
+    elif technique == "mixed":
+        keeps, ready = totals.mixed_ticket(fixtures, board)
+    elif technique == "per-game":
+        keeps, ready = totals.best_per_game(fixtures, board)
+    elif technique == "disciplined":
+        keeps, ready = totals.disciplined_picks(
+            fixtures, board,
+            min_edge=float(settings.get("min_edge") or 0.25),
+            min_hit_rate=float(settings.get("min_hit_rate") or 0.6),
+            max_picks=int(settings.get("max_picks") or 8),
+        )
+    elif technique == "h2h":
+        keeps, ready = totals.h2h_ticket(fixtures, board, target=target or 1000, cap=cap)
+    elif technique == "poisson":
+        keeps, ready = totals.poisson_picks(fixtures, board, target=target or 1000, cap=cap)
+    else:
+        if target > 0:
+            keeps = totals.research_target(fixtures, last_n=last_n)
+        elif edge:
+            keeps = totals.research_edge(fixtures, last_n=last_n, max_picks=int(settings.get("max_picks") or 5))
+        else:
+            keeps = totals.research(fixtures, line=line, last_n=last_n)
+        print(f"ESPN_PICKS {len(keeps)}", flush=True)
+        ready = totals.attach_grid(keeps, board)
+        print(f"GRID_MATCHED {len(ready)}", flush=True)
+        if target > 0:
+            ready = totals.select_target(ready, target, cap)
+    sure_legs = int(args.sure_legs if args.sure_legs is not None else settings.get("sure_legs") or 0)
+    if sure_legs > 0:
+        before = len(ready)
+        keeps, ready = totals.sure_subset(keeps, ready, sure_legs)
+        print(f"SURE_LEGS {len(ready)} of {before}", flush=True)
+    if args.h2h_extra or bool(settings.get("h2h_extra", False)):
+        used = {str(row.get("espnEventId") or "") for row in ready}
+        hkeep, hready = totals.h2h_extra(fixtures, board, exclude_ids=used)
+        if hready is not None:
+            keeps.append(hkeep)
+            ready.append(hready)
+            print(f"H2H_EXTRA {hready['selection']} {hready['home']} v {hready['away']} @ {hready['odds']}", flush=True)
+    product = 1.0
+    for row in ready:
+        product *= float(row["odds"])
+    print(f"TARGET_ODDS target={target:g} achieved={product:.2f} legs={len(ready)}", flush=True)
+    return keeps, ready
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Linecraft share-only booker. Does not stake.")
     parser.add_argument("--config", default="", help="Path to config JSON. Defaults from LINECRAFT_CONFIG.")
-    parser.add_argument("--pull-only", action="store_true", help="Print the fixture board and do not call Grok or share.")
+    parser.add_argument("--pull-only", action="store_true", help="Print the Sporty fixture board and exit.")
     parser.add_argument("--no-book", action="store_true", help="Research, but do not post a share code.")
+    parser.add_argument("--research", choices=["espn", "grok"], default=None, help="Override config research mode.")
+    parser.add_argument("--date", help="ESPN matchday YYYY-MM-DD (default today).")
+    parser.add_argument("--span", type=int, help="Days ahead to include from --date (default 1).")
+    parser.add_argument("--line", type=float, help="Totals line, e.g. 2.5 (default from config).")
+    parser.add_argument("--leagues", help="Comma-separated ESPN league codes, or use config good leagues.")
+    parser.add_argument("--edge", action="store_true", help="Few high-edge picks: Under 2.5 only, highest supported Over line.")
+    parser.add_argument("--target-odds", type=float, help="Build the fewest high-line legs whose odds clear this product (e.g. 1000).")
+    parser.add_argument("--technique", choices=["hitcount", "poisson", "h2h", "disciplined", "per-game", "mixed", "dna", "dna2"], help="Over/Under research technique.")
+    parser.add_argument("--h2h-extra", action="store_true", help="Add one extra leg judged on head-to-head meetings, not last-five form.")
+    parser.add_argument("--sure-legs", type=int, help="From a per-game board, keep only the n highest-probability legs.")
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config or None)
@@ -103,6 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, json.JSONDecodeError, BookError) as exc:
         print(f"CONFIG_FAIL {exc}", file=sys.stderr)
         return 2
+    research = args.research or str(config.get("research") or "grok").casefold()
     try:
         board = pull_games(config)
     except FeedError as exc:
@@ -113,16 +197,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.pull_only:
         print(json.dumps(board, indent=2))
         return 0
-    try:
-        keeps = think(board, config)
-    except (GrokError, json.JSONDecodeError) as exc:
-        print(f"GROK_FAIL {exc}", file=sys.stderr)
-        return 4
+    if research == "espn":
+        try:
+            keeps, ready = _espn_ready(config, board, args)
+        except (ValueError, TypeError) as exc:
+            print(f"ESPN_FAIL {exc}", file=sys.stderr)
+            return 4
+    else:
+        try:
+            keeps = think(board, config)
+        except (GrokError, json.JSONDecodeError) as exc:
+            print(f"GROK_FAIL {exc}", file=sys.stderr)
+            return 4
+        ready = selections_from_keeps(keeps, board)
     print(f"KEEPS {len(keeps)}", flush=True)
     cap = int(config.get("max_legs") or 50)
-    ready = selections_from_keeps(keeps, board)[:cap]
+    ready = ready[:cap]
     if args.no_book or not ready:
-        print(json.dumps({"keeps": keeps, "booked": False, "stake": False}, indent=2))
+        print(json.dumps({"keeps": keeps, "selections": ready, "booked": False, "stake": False}, indent=2))
         return 0
     try:
         result = book_share(config, ready)

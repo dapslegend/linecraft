@@ -39,7 +39,7 @@ class BookTests(unittest.TestCase):
             def read(self):
                 return json.dumps({"bizCode": 10000, "data": {"shareCode": "TEST01"}}).encode()
 
-        def fake_urlopen(req, timeout=0):
+        def fake_urlopen(req, timeout=0, **kwargs):
             captured["body"] = json.loads(req.data.decode())
             captured["url"] = req.full_url
             return FakeResp()

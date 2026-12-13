@@ -12,6 +12,19 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG: dict[str, Any] = {
     "provider": "sporty",
     "providers": ["sporty", "1xbet"],
+    "research": "espn",
+    "selection": "totals",
+    "espn": {
+        "enabled": True,
+        "leagues": [
+            "eng.1", "esp.1", "ita.1", "ger.1", "fra.1",
+            "ned.1", "por.1", "eng.2", "bel.1", "tur.1",
+        ],
+        "day": "",
+        "span": 1,
+        "line": 2.5,
+        "last_n": 5,
+    },
     "window": {"start": "01:00", "end": "24:00", "timezone": "Africa/Lagos"},
     "sports": ["Football", "Basketball", "Ice Hockey", "American Football", "Tennis"],
     "pages": {"Football": 2, "Basketball": 1, "Ice Hockey": 1, "American Football": 1, "Tennis": 1},

@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from linecraft.feeds import sporty_urls
+from linecraft.feeds import sporty_urls, ssl_context
 
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -65,7 +65,7 @@ def share_sporty(selections: list[dict[str, Any]]) -> dict[str, Any]:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=40) as resp:
+        with urllib.request.urlopen(req, timeout=40, context=ssl_context()) as resp:
             payload = json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         raise BookError(f"HTTP {exc.code}") from exc

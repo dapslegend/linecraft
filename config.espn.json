@@ -1,0 +1,45 @@
+{
+  "provider": "sporty",
+  "research": "espn",
+  "selection": "totals",
+  "espn": {
+    "enabled": true,
+    "leagues": [
+      "eng.1",
+      "esp.1",
+      "ita.1",
+      "ger.1",
+      "fra.1",
+      "ned.1",
+      "por.1"
+    ],
+    "day": "2026-12-13",
+    "span": 1,
+    "line": 2.5,
+    "last_n": 5,
+    "edge": true,
+    "technique": "dna2",
+    "min_edge": 0.25,
+    "min_hit_rate": 0.6,
+    "max_picks": 8,
+    "target_odds": 0,
+    "sure_legs": 0,
+    "h2h_extra": false
+  },
+  "sports": ["Football"],
+  "pages": { "Football": 3 },
+  "markets": { "Football": ["18", "10", "19", "20"] },
+  "odds": { "min": 1.4, "max": 50.0 },
+  "hold_max": 0.12,
+  "max_legs": 50,
+  "batch_size": 2,
+  "max_board": 300,
+  "grok": {
+    "enabled": false,
+    "model": "grok-4.7",
+    "timeout_seconds": 240,
+    "require_search": true
+  },
+  "book": { "enabled": true, "mode": "share", "stake": false },
+  "output_dir": "out"
+}
