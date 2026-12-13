@@ -210,5 +210,40 @@ class Dna2Tests(unittest.TestCase):
         self.assertEqual(rule, "safe-stalemate-dc")
 
 
+class Dna3Tests(unittest.TestCase):
+    def _stats(self, pairs):
+        games = [{"gf": gf, "ga": ga, "total": gf + ga, "date": "2026-12-01"} for gf, ga in pairs]
+        n = len(games)
+        return {"n": n, "gfa": sum(gf for gf, _ in pairs) / n, "gaa": sum(ga for _, ga in pairs) / n, "games": games}
+
+    def test_safe_lockdown_needs_sixty_percent_under(self) -> None:
+        home = self._stats([(1, 0)] * 10)
+        away = self._stats([(0, 0)] * 10)
+        spec, rule = totals.dna3_decide(home, away)
+        self.assertEqual(spec, "under25")
+        self.assertEqual(rule, "safe-lockdown")
+
+    def test_open_game_takes_over_2_5_not_3_5(self) -> None:
+        home = self._stats([(3, 1), (1, 2), (2, 1), (1, 2), (3, 1), (1, 2), (2, 1), (1, 1), (3, 1), (1, 2)])
+        away = self._stats([(1, 3), (2, 1), (1, 2), (2, 1), (1, 3), (2, 1), (1, 2), (1, 1), (1, 3), (2, 1)])
+        spec, rule = totals.dna3_decide(home, away)
+        self.assertEqual(spec, "over25")
+        self.assertEqual(rule, "safe-open-25")
+
+    def test_safe_oneway_needs_seventy_percent_scored2_over_ten(self) -> None:
+        home = self._stats([(1, 2), (0, 3), (1, 2), (1, 1), (0, 2)] * 2)
+        away = self._stats([(2, 1), (3, 1), (2, 0), (1, 1), (2, 1)] * 2)
+        spec, rule = totals.dna3_decide(home, away)
+        self.assertEqual(spec, "away_team15")
+        self.assertEqual(rule, "safe-oneway-away")
+
+    def test_dc_never_fades_seventy_percent_unbeaten_side(self) -> None:
+        home = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
+        away = self._stats([(1, 0), (1, 1), (2, 1), (0, 0), (1, 1), (2, 0), (1, 1), (0, 1), (1, 0), (0, 0)])
+        spec, rule = totals.dna3_decide(home, away)
+        self.assertEqual(spec, "dc_1x")
+        self.assertEqual(rule, "safe-stalemate-dc")
+
+
 if __name__ == "__main__":
     unittest.main()

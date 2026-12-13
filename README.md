@@ -82,6 +82,10 @@ A standalone algorithm that profiles each team from ESPN: last-10 draw and both-
 
 DNA improved for risk. The specific selection must prove itself over ten games: Under 2.5 needs a 60%+ ten-game hit rate with a lockdown profile; a team-goals pick needs that side to have scored 2+ in 70%+ of its last ten against a defence conceding 2+ in 60%+; Over 3.5 needs 50%+ over ten games at a 3.4+ average total with BTTS support. Double chances use ten-game unbeaten rates and never fade a side unbeaten in 70%+ of its last ten. A double chance priced under 1.15 is swapped for a proven goals leg (55%+ over ten games), and longshot goals odds above 3.00 need 60%+ support. Confidence reported per leg is the selection's own ten-game hit rate.
 
+### DNA++ (`technique: "dna3"`)
+
+DNA+ with Over 3.5 removed. Review found total-goals lines at 3.5 lose on exactly three goals (e.g. Roma 2-1 Lazio), so open games now take **Over 2.5** only with a 60%+ ten-game hit rate at a 3.0+ average total with BTTS support. Team Over 1.5 goals keeps the 70%+ scored-2+ (ten games) vs 60%+ conceded-2+ gate; lockdown Under 2.5 keeps its 60%+ gate; double chances keep ten-game unbeaten selection with fade protection. The low-DC swap now requires 60%+ ten-game support. Allowed markets are totals 2.5 (Over/Under), team goals Over 1.5, and double chance only.
+
 ### Mixed goals + double chance (`technique: "mixed"`)
 
 One leg per game, **goals first**. Total goals (market 18) and team goals (19 home / 20 away, only for a side averaging 1.8+ scored) are priced before any double chance, so a known scoring side is taken on goals rather than a 1.09 double chance. A goals pick needs a model probability of 60%+ (55%+ in a very high-scoring game with an expected total of 3.4+). Only when goals are unclear does the ticket fall back to a low-risk double chance to save the unsure game: Home-or-Draw or Draw-or-Away when draws are frequent in form/H2H, otherwise Home-or-Away (either side wins, no draw). Under is only ever 2.5 and Over 2.5 is never used. Sporty requests are paced with backoff because bursts are rate-limited (bizCode 19411).

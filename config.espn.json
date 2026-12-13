@@ -18,7 +18,7 @@
     "line": 2.5,
     "last_n": 5,
     "edge": true,
-    "technique": "dna2",
+    "technique": "dna3",
     "min_edge": 0.25,
     "min_hit_rate": 0.6,
     "max_picks": 8,

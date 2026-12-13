@@ -114,7 +114,9 @@ def _espn_ready(config: dict, board: list[dict], args) -> tuple[list[dict], list
     cap = int(config.get("max_legs") or 10)
     fixtures = espn.pull_fixtures(leagues, day, span)
     print(f"ESPN_FIXTURES {len(fixtures)} leagues={len(leagues)} technique={technique} target={target:g}", flush=True)
-    if technique == "dna2":
+    if technique == "dna3":
+        keeps, ready = totals.dna3_ticket(fixtures, board)
+    elif technique == "dna2":
         keeps, ready = totals.dna2_ticket(fixtures, board)
     elif technique == "dna":
         keeps, ready = totals.dna_ticket(fixtures, board)
@@ -176,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--leagues", help="Comma-separated ESPN league codes, or use config good leagues.")
     parser.add_argument("--edge", action="store_true", help="Few high-edge picks: Under 2.5 only, highest supported Over line.")
     parser.add_argument("--target-odds", type=float, help="Build the fewest high-line legs whose odds clear this product (e.g. 1000).")
-    parser.add_argument("--technique", choices=["hitcount", "poisson", "h2h", "disciplined", "per-game", "mixed", "dna", "dna2"], help="Over/Under research technique.")
+    parser.add_argument("--technique", choices=["hitcount", "poisson", "h2h", "disciplined", "per-game", "mixed", "dna", "dna2", "dna3"], help="Over/Under research technique.")
     parser.add_argument("--h2h-extra", action="store_true", help="Add one extra leg judged on head-to-head meetings, not last-five form.")
     parser.add_argument("--sure-legs", type=int, help="From a per-game board, keep only the n highest-probability legs.")
     args = parser.parse_args(argv)

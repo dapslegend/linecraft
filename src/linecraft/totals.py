@@ -1608,6 +1608,266 @@ def dna2_ticket(
     return keeps, ready_rows
 
 
+def dna3_decide(
+    home_stats: dict[str, Any],
+    away_stats: dict[str, Any],
+    meetings: list[dict[str, Any]] | None = None,
+    rest_home: float | None = None,
+    rest_away: float | None = None,
+) -> tuple[str, str]:
+    """DNA++, risk-minimized. Returns (pick spec, rule name).
+
+    Advances DNA+ after review: Over 3.5 is banned (one goal short too often;
+    Roma 2-1 Lazio landed on 3). Open games now take Over 2.5 only with a
+    60%+ ten-game hit rate at a 3.0+ average total. Everything else keeps the
+    DNA+ ten-game proof: lockdown Under 2.5 at 60%+, team goals at 70%+
+    scored-2+ over ten, and fade-protected double chances.
+    """
+    hg, ag = (home_stats.get("games") or [])[:10], (away_stats.get("games") or [])[:10]
+    if len(hg) < 4 or len(ag) < 4:
+        return "dc_12", "no-form"
+    h5, a5 = _dna_rates(hg[:5]), _dna_rates(ag[:5])
+    h10, a10 = _dna_rates(hg), _dna_rates(ag)
+    both10 = hg + ag
+    n10 = max(1, len(both10))
+    draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / n10
+    btts_rate = sum(1 for g in both10 if int(g["gf"]) >= 1 and int(g["ga"]) >= 1) / n10
+    under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / n10
+    over25_rate = sum(1 for g in both10 if int(g["total"]) > 2.5) / n10
+    avg_total = sum(int(g["total"]) for g in both10) / n10
+    h2h_list = meetings or []
+    h2h_draw = (sum(1 for g in h2h_list if g.get("draw")) / len(h2h_list)) if h2h_list else 0.0
+    unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
+    unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
+
+    def _dc_draw() -> str:
+        if unbeaten_a > unbeaten_h:
+            return "dc_1x" if unbeaten_h >= 0.7 else "dc_x2"
+        if unbeaten_h > unbeaten_a:
+            return "dc_x2" if unbeaten_a >= 0.7 else "dc_1x"
+        return "dc_1x"
+
+    lockdown = under_rate >= 0.6 and (
+        (h5["cs"] >= 0.4 and a5["cs"] >= 0.4)
+        or (h5["scored_le1"] >= 0.8 and a5["scored_le1"] >= 0.8 and h5["conc_le1"] >= 0.6 and a5["conc_le1"] >= 0.6)
+    )
+    if lockdown:
+        return "under25", "safe-lockdown"
+
+    home_oneway = h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
+    away_oneway = a10["scored2"] >= 0.7 and h10["conc2"] >= 0.6
+    if home_oneway or away_oneway:
+        if home_oneway and away_oneway:
+            pick = "home_team15" if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else "away_team15"
+            return pick, "safe-oneway-both"
+        return ("home_team15", "safe-oneway-home") if home_oneway else ("away_team15", "safe-oneway-away")
+
+    if over25_rate >= 0.6 and avg_total >= 3.0 and btts_rate >= 0.5:
+        return "over25", "safe-open-25"
+
+    if draw_rate >= 0.30 or h2h_draw >= 0.4:
+        return _dc_draw(), "safe-stalemate-dc"
+    if draw_rate < 0.25:
+        return "dc_12", "safe-decisive-dc"
+    return _dc_draw(), "safe-balanced-dc"
+
+
+def dna3_ticket(
+    fixtures: list[dict[str, Any]],
+    board: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """DNA++ ticket: one risk-minimized leg per game (Over 2.5/Under 2.5,
+    team Over 1.5, or fade-protected double chance), bound to the live grid."""
+    from datetime import datetime
+
+    from linecraft.espn import h2h, research_fixtures
+
+    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=10)
+    keeps: list[dict[str, Any]] = []
+    ready_rows: list[dict[str, Any]] = []
+    for row in researched:
+        home, away = row["home_stats"], row["away_stats"]
+        if int(home.get("n") or 0) < 4 or int(away.get("n") or 0) < 4:
+            continue
+        grid = None
+        hn, an = _norm(row["home"]), _norm(row["away"])
+        for fixture in board:
+            if str(fixture.get("sport") or "Football").casefold() != "football":
+                continue
+            if min(_similar(hn, _norm(fixture.get("home"))), _similar(an, _norm(fixture.get("away")))) < 0.82:
+                continue
+            grid = fixture
+            break
+        if grid is None:
+            continue
+        meetings = h2h(str(row.get("leagueCode") or ""), str(row.get("eventId") or ""), 5)
+        meetings = [g for g in meetings if int(str(g.get("date") or "")[:4] or 0) >= 2023]
+
+        def _rest(stats: dict[str, Any]) -> float | None:
+            games = stats.get("games") or []
+            if not games or not row.get("date"):
+                return None
+            try:
+                kickoff = datetime.fromisoformat(str(row["date"]).replace("Z", "+00:00"))
+                last = datetime.fromisoformat(str(games[0].get("date") or "").replace("Z", "+00:00"))
+                return (kickoff - last).total_seconds() / 86400
+            except ValueError:
+                return None
+
+        spec, rule = dna3_decide(home, away, meetings, _rest(home), _rest(away))
+        hg, ag = (home.get("games") or [])[:10], (away.get("games") or [])[:10]
+        h10, a10 = _dna_rates(hg), _dna_rates(ag)
+        both10 = hg + ag
+        draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / max(1, len(both10))
+        unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
+        unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
+        fallback_dc = "dc_x2" if unbeaten_h >= 0.7 and unbeaten_a > unbeaten_h else "dc_1x" if unbeaten_h >= unbeaten_a else "dc_x2"
+        other_dc = "dc_x2" if fallback_dc == "dc_1x" else "dc_1x"
+        order = [spec]
+        for extra in (fallback_dc, other_dc, "dc_12"):
+            if extra not in order:
+                order.append(extra)
+
+        def _find(want: str) -> tuple[str, str, str, float, str, float] | None:
+            if want == "under25":
+                mid, line, side, label = "18", 2.5, "Under", "Under 2.5"
+            elif want == "over25":
+                mid, line, side, label = "18", 2.5, "Over", "Over 2.5"
+            elif want == "home_team15":
+                mid, line, side, label = "19", 1.5, "Over", f"{row['home']} Over 1.5 goals"
+            elif want == "away_team15":
+                mid, line, side, label = "20", 1.5, "Over", f"{row['away']} Over 1.5 goals"
+            elif want == "dc_1x":
+                mid, line, side, label = "10", None, "Home or Draw", "Home or Draw"
+            elif want == "dc_x2":
+                mid, line, side, label = "10", None, "Draw or Away", "Draw or Away"
+            else:
+                mid, line, side, label = "10", None, "Home or Away", "Home or Away"
+            for market in grid.get("markets") or []:
+                if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != mid:
+                    continue
+                mline = _line(str(market.get("specifier") or ""))
+                if line is not None and (mline is None or abs(mline - line) > 0.01):
+                    continue
+                for outcome in market.get("outcomes") or []:
+                    if not isinstance(outcome, dict):
+                        continue
+                    desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
+                    if mid == "10":
+                        if desc != side.lower():
+                            continue
+                    elif not desc.startswith(side.lower() + " "):
+                        continue
+                    try:
+                        odds = float(outcome.get("odds"))
+                    except (TypeError, ValueError):
+                        continue
+                    oid = outcome.get("id") or outcome.get("outcomeId")
+                    if not oid or odds <= 1.0:
+                        continue
+                    specifier = str(market.get("specifier") or "")
+                    if not specifier and line is not None:
+                        specifier = f"total={line:g}"
+                    return label, str(oid), specifier, odds, mid, want
+            return None
+
+        def _conf_kind(want: str) -> tuple[float, str]:
+            if want == "under25":
+                return sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10)), "goals"
+            if want == "over25":
+                return sum(1 for g in both10 if int(g["total"]) > 2.5) / max(1, len(both10)), "goals"
+            if want == "home_team15":
+                return h10["scored2"], "goals"
+            if want == "away_team15":
+                return a10["scored2"], "goals"
+            if want == "dc_1x":
+                return unbeaten_h, "double chance"
+            if want == "dc_x2":
+                return unbeaten_a, "double chance"
+            return 1 - draw_rate, "double chance"
+
+        found = None
+        conf = kind = ""
+        first_found = None
+        rule_used = rule
+        for want in order:
+            cand = _find(want)
+            if not cand:
+                continue
+            if first_found is None:
+                first_found = cand
+            c_conf, c_kind = _conf_kind(want)
+            if c_kind == "double chance" and c_conf < 0.5:
+                continue
+            if want in ("home_team15", "away_team15") and cand[3] > 2.20 and c_conf < 0.8:
+                continue
+            if c_kind == "goals" and cand[3] > 3.0 and c_conf < 0.6:
+                continue
+            found, conf, kind = cand, c_conf, c_kind
+            rule_used = rule if want == spec else "fallback-dc"
+            break
+        if found is None:
+            found = first_found
+            if found:
+                conf, kind = _conf_kind(found[5])
+                rule_used = "fallback-dc"
+        if not found:
+            continue
+        if kind == "double chance" and found[3] < 1.15:
+            strong_team = "home_team15" if float(home.get("gfa") or 0) >= float(away.get("gfa") or 0) else "away_team15"
+            for alt in ("under25", strong_team, "over25"):
+                cand = _find(alt)
+                if not cand:
+                    continue
+                c_conf, c_kind = _conf_kind(alt)
+                if c_conf >= 0.60:
+                    found, conf, kind = cand, c_conf, c_kind
+                    rule_used = "low-dc-goals-swap"
+                    break
+        label, oid, specifier, odds, market_id, used = found
+        under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10))
+        over25_rate = sum(1 for g in both10 if int(g["total"]) > 2.5) / max(1, len(both10))
+        fact = (
+            f"DNA++: {row['home']} scored2+10 {h10['scored2']:.0%}, conc2+10 {a10['conc2']:.0%}; "
+            f"{row['away']} scored2+10 {a10['scored2']:.0%}, conc2+10 {h10['conc2']:.0%}; "
+            f"under2.5 {under_rate:.0%}, over2.5 {over25_rate:.0%}, draws {draw_rate:.0%}. Rule {rule_used} -> {label}."
+        )
+        keep = {
+            "eventId": str(grid.get("eventId")),
+            "selection": label,
+            "marketId": market_id,
+            "outcomeId": oid,
+            "specifier": specifier,
+            "odds": f"{odds:.2f}",
+            "fact": fact[:180],
+            "espnHome": row["home"],
+            "espnAway": row["away"],
+            "league": row.get("league"),
+            "date": row.get("date"),
+            "modelP": round(float(conf), 4),
+            "kind": kind,
+            "rule": rule_used,
+        }
+        ready_rows.append({
+            "eventId": keep["eventId"],
+            "marketId": market_id,
+            "specifier": specifier,
+            "outcomeId": oid,
+            "odds": f"{odds:.2f}",
+            "selection": label,
+            "home": grid.get("home"),
+            "away": grid.get("away"),
+            "tournament": grid.get("tournament"),
+            "fact": fact[:180],
+            "espnEventId": str(row.get("eventId")),
+            "modelP": keep["modelP"],
+            "kind": kind,
+            "rule": rule_used,
+        })
+        keeps.append(keep)
+    return keeps, ready_rows
+
+
 def attach_grid(keeps: list[dict[str, Any]], board: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Replace ESPN ids with the live Sporty grid outcome for the same game.
 
