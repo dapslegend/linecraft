@@ -1,0 +1,1892 @@
+{
+ "tickets": [
+  {
+   "code": "GYSBL7",
+   "algo": "disciplined",
+   "date": "2026-12-12",
+   "tally": {
+    "loss": 1
+   },
+   "legs": [
+    {
+     "home": "Como 1907",
+     "away": "Bologna",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.15,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MSJZ93",
+   "algo": "per-game",
+   "date": "2026-12-12",
+   "tally": {
+    "loss": 6,
+    "win": 9
+   },
+   "legs": [
+    {
+     "home": "Como 1907",
+     "away": "Bologna",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.15,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Gil Vicente Barcelos",
+     "away": "Sporting",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.89,
+     "verdict": "loss",
+     "score": [
+      0,
+      4
+     ]
+    },
+    {
+     "home": "Cagliari",
+     "away": "Venezia FC",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.77,
+     "verdict": "win",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Paderborn",
+     "away": "SV 07 Elversberg",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.2,
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
+    },
+    {
+     "home": "Malaga CF",
+     "away": "Barcelona",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.58,
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
+    },
+    {
+     "home": "Villarreal",
+     "away": "Rayo Vallecano",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.8,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Le Havre",
+     "away": "Le Mans FC",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.91,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Cologne",
+     "away": "RB Leipzig",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.89,
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Lecce",
+     "away": "Sassuolo",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.05,
+     "verdict": "win",
+     "score": [
+      0,
+      1
+     ]
+    },
+    {
+     "home": "Fulham",
+     "away": "Brentford",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.05,
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
+    },
+    {
+     "home": "Levante",
+     "away": "Alaves",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.1,
+     "verdict": "loss",
+     "score": [
+      3,
+      3
+     ]
+    },
+    {
+     "home": "PEC Zwolle",
+     "away": "Excelsior Rotterdam",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.05,
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
+    },
+    {
+     "home": "Ipswich Town",
+     "away": "Newcastle",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.3,
+     "verdict": "loss",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Angers",
+     "away": "Strasbourg",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.7,
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Maritimo Madeira",
+     "away": "Rio Ave FC",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 4.0,
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PWC0B6",
+   "algo": "dna",
+   "date": "2026-12-12",
+   "tally": {
+    "loss": 15,
+    "win": 11
+   },
+   "legs": [
+    {
+     "home": "Levante",
+     "away": "Alaves",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.1,
+     "verdict": "loss",
+     "score": [
+      3,
+      3
+     ]
+    },
+    {
+     "home": "Cagliari",
+     "away": "Venezia FC",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.74,
+     "verdict": "win",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Borussia Dortmund",
+     "away": "Augsburg",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 3.2,
+     "verdict": "loss",
+     "score": [
+      4,
+      2
+     ]
+    },
+    {
+     "home": "Cologne",
+     "away": "RB Leipzig",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.89,
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Paderborn",
+     "away": "SV 07 Elversberg",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.2,
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
+    },
+    {
+     "home": "Stuttgart",
+     "away": "Union Berlin",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 3.25,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Fulham",
+     "away": "Brentford",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.05,
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
+    },
+    {
+     "home": "Ipswich Town",
+     "away": "Newcastle",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.25,
+     "verdict": "loss",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Liverpool",
+     "away": "Leeds United",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.7,
+     "verdict": "loss",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Villarreal",
+     "away": "Rayo Vallecano",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.8,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "FC Utrecht",
+     "away": "Fortuna Sittard",
+     "market": "18",
+     "selection": "Over",
+     "line": 4.5,
+     "odds": 4.4,
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Estoril Praia",
+     "away": "Santa Clara Azores",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 3.7,
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Lecce",
+     "away": "Sassuolo",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.05,
+     "verdict": "win",
+     "score": [
+      0,
+      1
+     ]
+    },
+    {
+     "home": "Man City",
+     "away": "Chelsea",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.85,
+     "verdict": "loss",
+     "score": [
+      3,
+      3
+     ]
+    },
+    {
+     "home": "Borussia Monchengladbach",
+     "away": "Eintracht Frankfurt",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 3.1,
+     "verdict": "loss",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Malaga CF",
+     "away": "Barcelona",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.58,
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
+    },
+    {
+     "home": "SC Heerenveen",
+     "away": "Go Ahead Eagles",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 3.0,
+     "verdict": "loss",
+     "score": [
+      3,
+      0
+     ]
+    },
+    {
+     "home": "Maritimo Madeira",
+     "away": "Rio Ave FC",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 3.6,
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
+    },
+    {
+     "home": "Angers",
+     "away": "Strasbourg",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.7,
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Brest",
+     "away": "ESTAC Troyes",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.15,
+     "verdict": "win",
+     "score": [
+      0,
+      1
+     ]
+    },
+    {
+     "home": "Le Havre",
+     "away": "Le Mans FC",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.91,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Nice",
+     "away": "Lens",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.45,
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
+    },
+    {
+     "home": "Como 1907",
+     "away": "Bologna",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.15,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "PEC Zwolle",
+     "away": "Excelsior Rotterdam",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.05,
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
+    },
+    {
+     "home": "Betis",
+     "away": "Racing Santander",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 3.75,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Gil Vicente Barcelos",
+     "away": "Sporting",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.89,
+     "verdict": "loss",
+     "score": [
+      0,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KJ301A",
+   "algo": "dna",
+   "date": "2026-12-13",
+   "tally": {
+    "win": 15,
+    "loss": 11,
+    "pending": 5
+   },
+   "legs": [
+    {
+     "home": "PSV Eindhoven",
+     "away": "SC Telstar",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.15,
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Lazio",
+     "away": "Roma",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.4,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Atletico Madrid",
+     "away": "Valencia",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.19,
+     "verdict": "loss",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "FC Groningen",
+     "away": "Feyenoord",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.1,
+     "verdict": "win",
+     "score": [
+      6,
+      5
+     ]
+    },
+    {
+     "home": "Willem II Tilburg",
+     "away": "ADO Den Haag",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.65,
+     "verdict": "loss",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Arsenal",
+     "away": "Bournemouth",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 2.1,
+     "verdict": "loss",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Brighton",
+     "away": "Everton",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.22,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Sunderland AFC",
+     "away": "Nottingham Forest",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.28,
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Lorient",
+     "away": "Lille",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.39,
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Inter",
+     "away": "Torino",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.32,
+     "verdict": "win",
+     "score": [
+      3,
+      3
+     ]
+    },
+    {
+     "home": "Mainz",
+     "away": "Freiburg",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.5,
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
+    },
+    {
+     "home": "RC Deportivo de A Coruna",
+     "away": "Athletic Bilbao",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.33,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Moreirense FC",
+     "away": "FC Famalicao",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.35,
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Alkmaar",
+     "away": "NEC Nijmegen",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.2,
+     "verdict": "loss",
+     "score": [
+      0,
+      1
+     ]
+    },
+    {
+     "home": "Coventry City",
+     "away": "Aston Villa",
+     "market": "20",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.8,
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
+    },
+    {
+     "home": "Hoffenheim",
+     "away": "Bayern Munich",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.78,
+     "verdict": "win",
+     "score": [
+      3,
+      1
+     ]
+    },
+    {
+     "home": "Parma Calcio",
+     "away": "Fiorentina",
+     "market": "20",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.74,
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Real Sociedad",
+     "away": "Getafe",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 3.0,
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Vitoria SC Guimaraes",
+     "away": "Alverca Futebol",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.77,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Werder Bremen",
+     "away": "Bayer Leverkusen",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.92,
+     "verdict": "loss",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Ajax",
+     "away": "SC Cambuur",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.26,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Crystal Palace",
+     "away": "Man Utd",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 2.2,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Lyon",
+     "away": "Marseille",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.1,
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
+    },
+    {
+     "home": "Napoli",
+     "away": "AC Milan",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 2.1,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Real Madrid",
+     "away": "Osasuna",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.03,
+     "verdict": "win",
+     "score": [
+      5,
+      0
+     ]
+    },
+    {
+     "home": "FC Porto",
+     "away": "Estrela Amadora",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.27,
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
+    },
+    {
+     "home": "Atalanta",
+     "away": "Genoa",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.76,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Juventus",
+     "away": "Monza",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.11,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Hull City",
+     "away": "Tottenham",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.91,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Espanyol",
+     "away": "Celta",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.42,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Benfica",
+     "away": "Braga",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.14,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MJM10A",
+   "algo": "dna2",
+   "date": "2026-12-13",
+   "tally": {
+    "win": 16,
+    "loss": 10,
+    "pending": 5
+   },
+   "legs": [
+    {
+     "home": "PSV Eindhoven",
+     "away": "SC Telstar",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.15,
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Lazio",
+     "away": "Roma",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.34,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Atletico Madrid",
+     "away": "Valencia",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.19,
+     "verdict": "loss",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "FC Groningen",
+     "away": "Feyenoord",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.1,
+     "verdict": "win",
+     "score": [
+      6,
+      5
+     ]
+    },
+    {
+     "home": "Willem II Tilburg",
+     "away": "ADO Den Haag",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.65,
+     "verdict": "loss",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Arsenal",
+     "away": "Bournemouth",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 2.1,
+     "verdict": "loss",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Brighton",
+     "away": "Everton",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.22,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Sunderland AFC",
+     "away": "Nottingham Forest",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.28,
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Lorient",
+     "away": "Lille",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.51,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Inter",
+     "away": "Torino",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.31,
+     "verdict": "win",
+     "score": [
+      3,
+      3
+     ]
+    },
+    {
+     "home": "Mainz",
+     "away": "Freiburg",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.5,
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
+    },
+    {
+     "home": "RC Deportivo de A Coruna",
+     "away": "Athletic Bilbao",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.33,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Moreirense FC",
+     "away": "FC Famalicao",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.35,
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Alkmaar",
+     "away": "NEC Nijmegen",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.2,
+     "verdict": "loss",
+     "score": [
+      0,
+      1
+     ]
+    },
+    {
+     "home": "Coventry City",
+     "away": "Aston Villa",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.65,
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
+    },
+    {
+     "home": "Hoffenheim",
+     "away": "Bayern Munich",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.33,
+     "verdict": "loss",
+     "score": [
+      3,
+      1
+     ]
+    },
+    {
+     "home": "Parma Calcio",
+     "away": "Fiorentina",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.19,
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Real Sociedad",
+     "away": "Getafe",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.66,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Vitoria SC Guimaraes",
+     "away": "Alverca Futebol",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.77,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Werder Bremen",
+     "away": "Bayer Leverkusen",
+     "market": "20",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.54,
+     "verdict": "win",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Ajax",
+     "away": "SC Cambuur",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 1.75,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Crystal Palace",
+     "away": "Man Utd",
+     "market": "18",
+     "selection": "Over",
+     "line": 3.5,
+     "odds": 2.25,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Lyon",
+     "away": "Marseille",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.32,
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
+    },
+    {
+     "home": "Napoli",
+     "away": "AC Milan",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.36,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Real Madrid",
+     "away": "Osasuna",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.16,
+     "verdict": "win",
+     "score": [
+      5,
+      0
+     ]
+    },
+    {
+     "home": "FC Porto",
+     "away": "Estrela Amadora",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.27,
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
+    },
+    {
+     "home": "Atalanta",
+     "away": "Genoa",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.25,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Juventus",
+     "away": "Monza",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.19,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Hull City",
+     "away": "Tottenham",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.91,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Espanyol",
+     "away": "Celta",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.42,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Benfica",
+     "away": "Braga",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.5,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "code": "QGCAQZ",
+   "algo": "dna3",
+   "date": "2026-12-13",
+   "tally": {
+    "loss": 5,
+    "win": 16,
+    "pending": 5
+   },
+   "legs": [
+    {
+     "home": "Arsenal",
+     "away": "Bournemouth",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 2.2,
+     "verdict": "loss",
+     "score": [
+      4,
+      1
+     ]
+    },
+    {
+     "home": "Brighton",
+     "away": "Everton",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.21,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Sunderland AFC",
+     "away": "Nottingham Forest",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.27,
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Lorient",
+     "away": "Lille",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.59,
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Inter",
+     "away": "Torino",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.47,
+     "verdict": "win",
+     "score": [
+      3,
+      3
+     ]
+    },
+    {
+     "home": "Mainz",
+     "away": "Freiburg",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.91,
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
+    },
+    {
+     "home": "RC Deportivo de A Coruna",
+     "away": "Athletic Bilbao",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.32,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Moreirense FC",
+     "away": "FC Famalicao",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 2.35,
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
+    },
+    {
+     "home": "Alkmaar",
+     "away": "NEC Nijmegen",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.2,
+     "verdict": "loss",
+     "score": [
+      0,
+      1
+     ]
+    },
+    {
+     "home": "Coventry City",
+     "away": "Aston Villa",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.63,
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
+    },
+    {
+     "home": "Hoffenheim",
+     "away": "Bayern Munich",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.26,
+     "verdict": "win",
+     "score": [
+      3,
+      1
+     ]
+    },
+    {
+     "home": "Parma Calcio",
+     "away": "Fiorentina",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.84,
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Real Sociedad",
+     "away": "Getafe",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.84,
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
+    },
+    {
+     "home": "Vitoria SC Guimaraes",
+     "away": "Alverca Futebol",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.77,
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Werder Bremen",
+     "away": "Bayer Leverkusen",
+     "market": "20",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.53,
+     "verdict": "win",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Ajax",
+     "away": "SC Cambuur",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.29,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Crystal Palace",
+     "away": "Man Utd",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.52,
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
+    },
+    {
+     "home": "Lyon",
+     "away": "Marseille",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.32,
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
+    },
+    {
+     "home": "Napoli",
+     "away": "AC Milan",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.35,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Real Madrid",
+     "away": "Osasuna",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.17,
+     "verdict": "win",
+     "score": [
+      5,
+      0
+     ]
+    },
+    {
+     "home": "FC Porto",
+     "away": "Estrela Amadora",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.28,
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
+    },
+    {
+     "home": "Atalanta",
+     "away": "Genoa",
+     "market": "18",
+     "selection": "Over",
+     "line": 2.5,
+     "odds": 1.68,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Juventus",
+     "away": "Monza",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.19,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Hull City",
+     "away": "Tottenham",
+     "market": "18",
+     "selection": "Under",
+     "line": 2.5,
+     "odds": 1.91,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Espanyol",
+     "away": "Celta",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.42,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    },
+    {
+     "home": "Benfica",
+     "away": "Braga",
+     "market": "19",
+     "selection": "Over",
+     "line": 1.5,
+     "odds": 1.5,
+     "verdict": "pending",
+     "score": [
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "by_algo": {
+  "disciplined": {
+   "win": 0,
+   "loss": 1,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.0
+  },
+  "per-game": {
+   "win": 9,
+   "loss": 6,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.6
+  },
+  "dna": {
+   "win": 26,
+   "loss": 26,
+   "push": 0,
+   "pending": 5,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.5
+  },
+  "dna2": {
+   "win": 16,
+   "loss": 10,
+   "push": 0,
+   "pending": 5,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.615
+  },
+  "dna3": {
+   "win": 16,
+   "loss": 5,
+   "push": 0,
+   "pending": 5,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.762
+  }
+ },
+ "by_market": {
+  "18 Under 2.5": {
+   "win": 15,
+   "loss": 15,
+   "push": 0,
+   "pending": 3,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.5
+  },
+  "18 Over 3.5": {
+   "win": 10,
+   "loss": 14,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.417
+  },
+  "18 Over 4.5": {
+   "win": 0,
+   "loss": 1,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.0
+  },
+  "19 Over 1.5": {
+   "win": 12,
+   "loss": 0,
+   "push": 0,
+   "pending": 3,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 1.0
+  },
+  "10 Home or Away": {
+   "win": 2,
+   "loss": 2,
+   "push": 0,
+   "pending": 2,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.5
+  },
+  "10 Draw or Away": {
+   "win": 10,
+   "loss": 10,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.5
+  },
+  "10 Home or Draw": {
+   "win": 8,
+   "loss": 3,
+   "push": 0,
+   "pending": 6,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.727
+  },
+  "20 Over 1.5": {
+   "win": 3,
+   "loss": 1,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.75
+  },
+  "18 Over 2.5": {
+   "win": 7,
+   "loss": 2,
+   "push": 0,
+   "pending": 1,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.778
+  }
+ }
+}
