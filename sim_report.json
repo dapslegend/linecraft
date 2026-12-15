@@ -1,0 +1,757 @@
+{
+ "summary": [
+  {
+   "market": "29:Yes",
+   "count": 7,
+   "avg_odds": 1.89
+  },
+  {
+   "market": "10:Draw or Away",
+   "count": 3,
+   "avg_odds": 3.93
+  },
+  {
+   "market": "20:Over 1.5",
+   "count": 2,
+   "avg_odds": 3.6
+  },
+  {
+   "market": "18:Over 3.5",
+   "count": 2,
+   "avg_odds": 2.8
+  },
+  {
+   "market": "1:Draw",
+   "count": 2,
+   "avg_odds": 7.23
+  },
+  {
+   "market": "20:Over 0.5",
+   "count": 1,
+   "avg_odds": 1.56
+  },
+  {
+   "market": "19:Over 1.5",
+   "count": 1,
+   "avg_odds": 1.66
+  }
+ ],
+ "games": [
+  {
+   "game": "Bologna v Palermo",
+   "primary": "Over 2.5",
+   "primary_odds": 9.8,
+   "risk_states": [
+    {
+     "state": "0-0",
+     "primary": "Over 2.5",
+     "p_primary": 0.23,
+     "best": {
+      "desc": "Draw or Away",
+      "market": "10",
+      "line": null,
+      "odds": 2.2,
+      "p": 0.65,
+      "score": 1.43
+     },
+     "top": [
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 2.2,
+       "p": 0.65,
+       "score": 1.43
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.56,
+       "p": 0.808,
+       "score": 1.26
+      },
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 0.628,
+       "score": 1.13
+      }
+     ]
+    },
+    {
+     "state": "0-1",
+     "primary": "Over 2.5",
+     "p_primary": 0.139,
+     "best": {
+      "desc": "Over 0.5",
+      "market": "20",
+      "line": 0.5,
+      "odds": 1.56,
+      "p": 1.0,
+      "score": 1.56
+     },
+     "top": [
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.56,
+       "p": 1.0,
+       "score": 1.56
+      },
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 2.2,
+       "p": 0.697,
+       "score": 1.533
+      },
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 0.777,
+       "score": 1.398
+      }
+     ]
+    },
+    {
+     "state": "1-0",
+     "primary": "Over 2.5",
+     "p_primary": 0.23,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.8,
+      "p": 0.808,
+      "score": 1.454
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 0.808,
+       "score": 1.454
+      },
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 2.2,
+       "p": 0.657,
+       "score": 1.446
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.56,
+       "p": 0.808,
+       "score": 1.26
+      }
+     ]
+    },
+    {
+     "state": "0-2",
+     "primary": "Over 2.5",
+     "p_primary": 0.049,
+     "best": {
+      "desc": "Over 1.5",
+      "market": "20",
+      "line": 1.5,
+      "odds": 3.6,
+      "p": 1.0,
+      "score": 3.6
+     },
+     "top": [
+      {
+       "desc": "Over 1.5",
+       "market": "20",
+       "line": 1.5,
+       "odds": 3.6,
+       "p": 1.0,
+       "score": 3.6
+      },
+      {
+       "desc": "Away",
+       "market": "1",
+       "line": null,
+       "odds": 5.41,
+       "p": 0.57,
+       "score": 3.085
+      },
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 2.2,
+       "p": 0.815,
+       "score": 1.793
+      }
+     ]
+    },
+    {
+     "state": "1-1",
+     "primary": "Over 2.5",
+     "p_primary": 0.139,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.8,
+      "p": 1.0,
+      "score": 1.8
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 1.0,
+       "score": 1.8
+      },
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 2.2,
+       "p": 0.762,
+       "score": 1.677
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.56,
+       "p": 1.0,
+       "score": 1.56
+      }
+     ]
+    },
+    {
+     "state": "2-0",
+     "primary": "Over 2.5",
+     "p_primary": 0.23,
+     "best": {
+      "desc": "Over 1.5",
+      "market": "19",
+      "line": 1.5,
+      "odds": 1.66,
+      "p": 1.0,
+      "score": 1.66
+     },
+     "top": [
+      {
+       "desc": "Over 1.5",
+       "market": "19",
+       "line": 1.5,
+       "odds": 1.66,
+       "p": 1.0,
+       "score": 1.66
+      },
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 0.808,
+       "score": 1.454
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.56,
+       "p": 0.808,
+       "score": 1.26
+      }
+     ]
+    },
+    {
+     "state": "1-2",
+     "primary": "Over 2.5",
+     "p_primary": 0.049,
+     "best": {
+      "desc": "Over 1.5",
+      "market": "20",
+      "line": 1.5,
+      "odds": 3.6,
+      "p": 1.0,
+      "score": 3.6
+     },
+     "top": [
+      {
+       "desc": "Over 1.5",
+       "market": "20",
+       "line": 1.5,
+       "odds": 3.6,
+       "p": 1.0,
+       "score": 3.6
+      },
+      {
+       "desc": "Away",
+       "market": "1",
+       "line": null,
+       "odds": 5.41,
+       "p": 0.621,
+       "score": 3.362
+      },
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 2.2,
+       "p": 0.914,
+       "score": 2.01
+      }
+     ]
+    },
+    {
+     "state": "2-1",
+     "primary": "Over 2.5",
+     "p_primary": 0.139,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.8,
+      "p": 1.0,
+      "score": 1.8
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 1.0,
+       "score": 1.8
+      },
+      {
+       "desc": "Over 1.5",
+       "market": "19",
+       "line": 1.5,
+       "odds": 1.66,
+       "p": 1.0,
+       "score": 1.66
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.56,
+       "p": 1.0,
+       "score": 1.56
+      }
+     ]
+    },
+    {
+     "state": "3-0",
+     "primary": "Over 2.5",
+     "p_primary": 0.23,
+     "best": {
+      "desc": "Over 3.5",
+      "market": "18",
+      "line": 3.5,
+      "odds": 2.8,
+      "p": 0.817,
+      "score": 2.288
+     },
+     "top": [
+      {
+       "desc": "Over 3.5",
+       "market": "18",
+       "line": 3.5,
+       "odds": 2.8,
+       "p": 0.817,
+       "score": 2.288
+      },
+      {
+       "desc": "Over 3",
+       "market": "18",
+       "line": 3.0,
+       "odds": 2.25,
+       "p": 0.817,
+       "score": 1.839
+      },
+      {
+       "desc": "Over 1.5",
+       "market": "19",
+       "line": 1.5,
+       "odds": 1.66,
+       "p": 1.0,
+       "score": 1.66
+      }
+     ]
+    },
+    {
+     "state": "2-2",
+     "primary": "Over 2.5",
+     "p_primary": 0.049,
+     "best": {
+      "desc": "Draw",
+      "market": "1",
+      "line": null,
+      "odds": 4.3,
+      "p": 0.907,
+      "score": 3.901
+     },
+     "top": [
+      {
+       "desc": "Draw",
+       "market": "1",
+       "line": null,
+       "odds": 4.3,
+       "p": 0.907,
+       "score": 3.901
+      },
+      {
+       "desc": "Over 1.5",
+       "market": "20",
+       "line": 1.5,
+       "odds": 3.6,
+       "p": 1.0,
+       "score": 3.6
+      },
+      {
+       "desc": "Over 3.5",
+       "market": "18",
+       "line": 3.5,
+       "odds": 2.8,
+       "p": 1.0,
+       "score": 2.8
+      }
+     ]
+    },
+    {
+     "state": "3-1",
+     "primary": "Over 2.5",
+     "p_primary": 0.139,
+     "best": {
+      "desc": "Over 3.5",
+      "market": "18",
+      "line": 3.5,
+      "odds": 2.8,
+      "p": 1.0,
+      "score": 2.8
+     },
+     "top": [
+      {
+       "desc": "Over 3.5",
+       "market": "18",
+       "line": 3.5,
+       "odds": 2.8,
+       "p": 1.0,
+       "score": 2.8
+      },
+      {
+       "desc": "Over 3",
+       "market": "18",
+       "line": 3.0,
+       "odds": 2.25,
+       "p": 1.0,
+       "score": 2.25
+      },
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.8,
+       "p": 1.0,
+       "score": 1.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "game": "Manchester City v Bradford City",
+   "primary": "Away",
+   "primary_odds": 18.07,
+   "risk_states": [
+    {
+     "state": "1-0",
+     "primary": "Away",
+     "p_primary": 0.47,
+     "best": {
+      "desc": "Draw or Away",
+      "market": "10",
+      "line": null,
+      "odds": 4.8,
+      "p": 0.787,
+      "score": 3.778
+     },
+     "top": [
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 4.8,
+       "p": 0.787,
+       "score": 3.778
+      },
+      {
+       "desc": "Under 3.5",
+       "market": "18",
+       "line": 3.5,
+       "odds": 2.15,
+       "p": 0.764,
+       "score": 1.642
+      },
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.95,
+       "p": 0.803,
+       "score": 1.566
+      }
+     ]
+    },
+    {
+     "state": "1-1",
+     "primary": "Away",
+     "p_primary": 0.448,
+     "best": {
+      "desc": "Draw or Away",
+      "market": "10",
+      "line": null,
+      "odds": 4.8,
+      "p": 0.973,
+      "score": 4.673
+     },
+     "top": [
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 4.8,
+       "p": 0.973,
+       "score": 4.673
+      },
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.95,
+       "p": 1.0,
+       "score": 1.95
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.88,
+       "p": 1.0,
+       "score": 1.88
+      }
+     ]
+    },
+    {
+     "state": "2-0",
+     "primary": "Away",
+     "p_primary": 0.216,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.95,
+      "p": 0.803,
+      "score": 1.566
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.95,
+       "p": 0.803,
+       "score": 1.566
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.88,
+       "p": 0.803,
+       "score": 1.51
+      },
+      {
+       "desc": "Over 1.5",
+       "market": "19",
+       "line": 1.5,
+       "odds": 1.17,
+       "p": 1.0,
+       "score": 1.17
+      }
+     ]
+    },
+    {
+     "state": "2-1",
+     "primary": "Away",
+     "p_primary": 0.125,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.95,
+      "p": 1.0,
+      "score": 1.95
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.95,
+       "p": 1.0,
+       "score": 1.95
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.88,
+       "p": 1.0,
+       "score": 1.88
+      },
+      {
+       "desc": "Under 4.5",
+       "market": "18",
+       "line": 4.5,
+       "odds": 1.53,
+       "p": 0.853,
+       "score": 1.305
+      }
+     ]
+    },
+    {
+     "state": "3-0",
+     "primary": "Away",
+     "p_primary": 0.079,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.95,
+      "p": 0.803,
+      "score": 1.566
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.95,
+       "p": 0.803,
+       "score": 1.566
+      },
+      {
+       "desc": "Over 2.5",
+       "market": "19",
+       "line": 2.5,
+       "odds": 1.54,
+       "p": 1.0,
+       "score": 1.54
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.88,
+       "p": 0.803,
+       "score": 1.51
+      }
+     ]
+    },
+    {
+     "state": "2-2",
+     "primary": "Away",
+     "p_primary": 0.046,
+     "best": {
+      "desc": "Draw",
+      "market": "1",
+      "line": null,
+      "odds": 10.16,
+      "p": 0.907,
+      "score": 9.216
+     },
+     "top": [
+      {
+       "desc": "Draw",
+       "market": "1",
+       "line": null,
+       "odds": 10.16,
+       "p": 0.907,
+       "score": 9.216
+      },
+      {
+       "desc": "Over 1.5",
+       "market": "20",
+       "line": 1.5,
+       "odds": 5.4,
+       "p": 1.0,
+       "score": 5.4
+      },
+      {
+       "desc": "Draw or Away",
+       "market": "10",
+       "line": null,
+       "odds": 4.8,
+       "p": 0.954,
+       "score": 4.577
+      }
+     ]
+    },
+    {
+     "state": "3-1",
+     "primary": "Away",
+     "p_primary": 0.025,
+     "best": {
+      "desc": "Yes",
+      "market": "29",
+      "line": null,
+      "odds": 1.95,
+      "p": 1.0,
+      "score": 1.95
+     },
+     "top": [
+      {
+       "desc": "Yes",
+       "market": "29",
+       "line": null,
+       "odds": 1.95,
+       "p": 1.0,
+       "score": 1.95
+      },
+      {
+       "desc": "Over 0.5",
+       "market": "20",
+       "line": 0.5,
+       "odds": 1.88,
+       "p": 1.0,
+       "score": 1.88
+      },
+      {
+       "desc": "Over 3.5",
+       "market": "18",
+       "line": 3.5,
+       "odds": 1.72,
+       "p": 1.0,
+       "score": 1.72
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

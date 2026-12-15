@@ -1771,6 +1771,20 @@ def dna3_ticket(
                     return label, str(oid), specifier, odds, mid, want
             return None
 
+        def _cover_odds(side_key: str) -> float:
+            """DC price covering that side, used to spot a hopeless underdog."""
+            label = "home or draw" if side_key == "home_team15" else "draw or away"
+            for market in grid.get("markets") or []:
+                if str(market.get("id")) != "10":
+                    continue
+                for out in market.get("outcomes") or []:
+                    if str(out.get("desc") or "").strip().lower() == label:
+                        try:
+                            return float(out.get("odds"))
+                        except (TypeError, ValueError):
+                            return 99.0
+            return 99.0
+
         def _conf_kind(want: str) -> tuple[float, str]:
             if want == "under25":
                 return sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10)), "goals"
@@ -1801,13 +1815,18 @@ def dna3_ticket(
                 continue
             if want in ("home_team15", "away_team15") and cand[3] > 2.20 and c_conf < 0.8:
                 continue
+            if want in ("home_team15", "away_team15") and _cover_odds(want) > 2.60:
+                # Common sense: a big underdog is not scoring twice just because
+                # its lower-league form says so.
+                continue
             if c_kind == "goals" and cand[3] > 3.0 and c_conf < 0.6:
                 continue
             found, conf, kind = cand, c_conf, c_kind
             rule_used = rule if want == spec else "fallback-dc"
             break
         if found is None:
-            found = first_found
+            # Prefer a plain double chance over reinstating a rejected leg.
+            found = _find(fallback_dc) or _find("dc_12") or first_found
             if found:
                 conf, kind = _conf_kind(found[5])
                 rule_used = "fallback-dc"

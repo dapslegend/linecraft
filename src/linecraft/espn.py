@@ -273,12 +273,48 @@ def h2h(league: str, event_id: str, n: int = 5) -> list[dict[str, Any]]:
     return games[:n]
 
 
+INDEX_LEAGUES = [
+    "eng.1", "eng.2", "eng.3", "eng.4", "esp.1", "esp.2", "ita.1", "ita.2",
+    "ger.1", "ger.2", "fra.1", "fra.2", "ned.1", "por.1", "bel.1", "tur.1",
+]
+_TEAM_LEAGUE: dict[str, str] | None = None
+
+
+def team_league_index() -> dict[str, str]:
+    """team id -> domestic league, so cup fixtures can still find form.
+
+    A cup team's schedule endpoint is scoped to the cup, which returns almost
+    nothing. Its league games live under its domestic league, so we build a
+    once-per-run index from the /teams endpoints.
+    """
+    global _TEAM_LEAGUE
+    if _TEAM_LEAGUE is None:
+        _TEAM_LEAGUE = {}
+        for code in INDEX_LEAGUES:
+            try:
+                payload = _get(f"{BASE}/{code}/teams")
+            except EspnError:
+                continue
+            for sport in payload.get("sports") or []:
+                for league in sport.get("leagues") or []:
+                    for entry in league.get("teams") or []:
+                        team = entry.get("team") or entry
+                        team_id = str(team.get("id") or "")
+                        if team_id:
+                            _TEAM_LEAGUE.setdefault(team_id, code)
+    return _TEAM_LEAGUE
+
+
 def research_fixtures(
     fixtures: list[dict[str, Any]],
     line: float = 2.5,
     last_n: int = 5,
 ) -> list[dict[str, Any]]:
-    """Attach last-five goals form to each fixture. One schedule call per team."""
+    """Attach last-five goals form to each fixture. One schedule call per team.
+
+    Cup fixtures fall back to the team's domestic league when the cup's
+    schedule has too few games.
+    """
     cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
     rows: list[dict[str, Any]] = []
     for fixture in fixtures:
@@ -288,7 +324,12 @@ def research_fixtures(
             team_id = str(fixture.get(key) or "")
             cache_key = (code, team_id)
             if cache_key not in cache:
-                cache[cache_key] = team_last_n(code, team_id, last_n) if code and team_id else []
+                games = team_last_n(code, team_id, last_n) if code and team_id else []
+                if len(games) < 4 and team_id:
+                    alt = team_league_index().get(team_id)
+                    if alt and alt != code:
+                        games = team_last_n(alt, team_id, last_n) or games
+                cache[cache_key] = games
             stats[role] = form_stats(cache[cache_key], line)
         row = dict(fixture)
         row["home_stats"] = stats["home"]
