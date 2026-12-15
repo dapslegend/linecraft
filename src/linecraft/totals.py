@@ -811,7 +811,19 @@ def best_per_game(
                     key = {"home or draw": ph + pd, "home or away": ph + pa, "draw or away": pd + pa}.get(desc)
                     if key is None:
                         continue
-                    label, p = desc.title(), key
+                    # Observed evidence beats the model: a DC needs a 60%+ rate
+                    # in the ten team matches, and the model may not exceed that
+                    # rate by more than ten points (or 0.90 at all).
+                    unbeaten_h = sum(1 for g in home["games"] if int(g["gf"]) >= int(g["ga"])) / max(1, len(home["games"]))
+                    unbeaten_a = sum(1 for g in away["games"] if int(g["gf"]) >= int(g["ga"])) / max(1, len(away["games"]))
+                    draws = sum(1 for g in home["games"] + away["games"] if int(g["gf"]) == int(g["ga"])) / max(
+                        1, len(home["games"]) + len(away["games"])
+                    )
+                    observed = {"home or draw": unbeaten_h, "draw or away": unbeaten_a, "home or away": 1 - draws}[desc]
+                    if observed < 0.60:
+                        continue
+                    p = min(key, observed + 0.10, 0.90)
+                    label = desc.title()
                 elif mid == FIRST_HALF_MARKET:
                     # Low-scoring game with a readable winner: 1st-half Under.
                     # First halves carry ~45% of match goals (documented prior).
