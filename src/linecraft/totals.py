@@ -18,6 +18,7 @@ from difflib import SequenceMatcher
 from typing import Any
 
 TOTALS_MARKET = "18"  # Sporty Over/Under
+FIRST_HALF_MARKET = "68"  # Sporty 1st Half Over/Under
 MIN_GAMES = 4  # do not decide from a tiny sample
 OVER_RATE_MIN = 0.8  # both teams need 4+ of 5 matches over the line
 UNDER_RATE_MIN = 0.6  # both teams need 3+ of 5 matches under the line
@@ -788,14 +789,18 @@ def best_per_game(
             lam = lh + la
         ph, pd, pa = _score_probabilities(lh, la)
         best = None
+        goals_best = None
+        dc_best = None
         for market in grid.get("markets") or []:
             if not isinstance(market, dict):
                 continue
             mid = str(market.get("id") or market.get("marketId") or "")
-            if mid not in (TOTALS_MARKET, "10", "19", "20"):
+            if mid not in (TOTALS_MARKET, "10", "19", "20", FIRST_HALF_MARKET):
                 continue
             line = _line(str(market.get("specifier") or ""))
             if mid == TOTALS_MARKET and line not in lines:
+                continue
+            if mid == FIRST_HALF_MARKET and line not in (0.5, 1.5):
                 continue
             for outcome in market.get("outcomes") or []:
                 if not isinstance(outcome, dict):
@@ -807,6 +812,16 @@ def best_per_game(
                     if key is None:
                         continue
                     label, p = desc.title(), key
+                elif mid == FIRST_HALF_MARKET:
+                    # Low-scoring game with a readable winner: 1st-half Under.
+                    # First halves carry ~45% of match goals (documented prior).
+                    if side != "Under" or lam > 3.0:
+                        continue
+                    if max(ph, pd, pa) < 0.45 and abs(ph - pa) < 0.15:
+                        continue
+                    half = lam * 0.45
+                    p = sum(_poisson(half, k) for k in range(0, int(line) + 1))
+                    label = f"{side} {line:g} (1st half)"
                 else:
                     if not side:
                         continue
@@ -841,9 +856,26 @@ def best_per_game(
                 oid = outcome.get("id") or outcome.get("outcomeId")
                 if not oid:
                     continue
+                cand = (p, label, str(oid), odds, p, form_rate, h2h_rate, edge, line, mid)
+                if rank_by == "goals_first":
+                    # Keep the best goals and the best win/draw apart, then
+                    # choose: goals by default, the higher-odds side otherwise.
+                    if mid == "10":
+                        if dc_best is None or p > dc_best[4]:
+                            dc_best = cand
+                    elif goals_best is None or p > goals_best[4]:
+                        goals_best = cand
+                    continue
                 rank = p if rank_by == "probability" else score
                 if best is None or rank > best[0]:
                     best = (rank, label, str(oid), odds, p, form_rate, h2h_rate, edge, line, mid)
+        if rank_by == "goals_first":
+            if goals_best and dc_best:
+                # The user's rule: goals are the default, but if the win/draw
+                # alternative pays more, take it.
+                best = goals_best if goals_best[3] >= dc_best[3] else dc_best
+            else:
+                best = goals_best or dc_best
         if best is None:
             continue
         score, side, oid, odds, p, form_rate, h2h_rate, edge, line, chosen_market = best

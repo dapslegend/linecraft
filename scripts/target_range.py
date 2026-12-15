@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max", type=float, default=500_000)
     parser.add_argument("--min-p", type=float, default=0.70, help="every leg must be at least this likely")
     parser.add_argument("--all", action="store_true", help="take every qualifying game; ignore the odds target")
+    parser.add_argument("--rank", choices=["probability", "goals_first"], default="goals_first", help="how to choose a game's outcome")
     parser.add_argument("--book", action="store_true")
     args = parser.parse_args(argv)
     config = load_config("config.espn.json")
@@ -52,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     # position and urgency, so a League Two side cannot out-rank a top club.
     rows = espn.research_fixtures(fixtures, line=2.5, last_n=10)
     strengths = rating.build_strengths(rows, espn.h2h, lambda team_id: espn.team_league_index().get(team_id, ""))
-    _, ready = totals.best_per_game(fixtures, board, rank_by="probability", min_p=args.min_p, strengths=strengths)
+    _, ready = totals.best_per_game(fixtures, board, rank_by=args.rank, min_p=args.min_p, strengths=strengths)
     if not ready:
         print("NO_PICKS")
         return 3
