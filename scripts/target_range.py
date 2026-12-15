@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from linecraft import espn, totals  # noqa: E402
+from linecraft import espn, rating, totals  # noqa: E402
 from linecraft.book import book_share  # noqa: E402
 from linecraft.config import load_config  # noqa: E402
 from linecraft.feeds import pull_games  # noqa: E402
@@ -48,7 +48,11 @@ def main(argv: list[str] | None = None) -> int:
     leagues = [c.strip() for c in args.leagues.split(",") if c.strip()]
     fixtures = espn.pull_fixtures(leagues, args.date, args.span)
     board = pull_games(config)
-    _, ready = totals.best_per_game(fixtures, board, rank_by="probability", min_p=args.min_p)
+    # Normalized side strength: form10, goal difference, H2H, tier, table
+    # position and urgency, so a League Two side cannot out-rank a top club.
+    rows = espn.research_fixtures(fixtures, line=2.5, last_n=10)
+    strengths = rating.build_strengths(rows, espn.h2h, lambda team_id: espn.team_league_index().get(team_id, ""))
+    _, ready = totals.best_per_game(fixtures, board, rank_by="probability", min_p=args.min_p, strengths=strengths)
     if not ready:
         print("NO_PICKS")
         return 3

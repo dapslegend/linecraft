@@ -245,5 +245,30 @@ class Dna3Tests(unittest.TestCase):
         self.assertEqual(rule, "safe-stalemate-dc")
 
 
+class RatingTests(unittest.TestCase):
+    def test_adjust_lambdas_favours_the_stronger_side(self) -> None:
+        from linecraft import rating
+
+        strong_h, weak_a = rating.adjust_lambdas(1.5, 1.5, 0.9, 0.2)
+        self.assertGreater(strong_h, 1.5)
+        self.assertLess(weak_a, 1.5)
+        even_h, even_a = rating.adjust_lambdas(1.5, 1.5, 0.5, 0.5)
+        self.assertAlmostEqual(even_h, 1.5)
+        self.assertAlmostEqual(even_a, 1.5)
+
+    def test_minmax_normalizes_and_handles_flat_input(self) -> None:
+        from linecraft import rating
+
+        out = rating._minmax({"a": 1.0, "b": 3.0, "c": 5.0})
+        self.assertEqual(out, {"a": 0.0, "b": 0.5, "c": 1.0})
+        self.assertEqual(rating._minmax({"a": 2.0, "b": 2.0}), {"a": 0.5, "b": 0.5})
+
+    def test_tier_score_orders_top_league_above_lower(self) -> None:
+        from linecraft import rating
+
+        self.assertGreater(rating.tier_score("eng.1"), rating.tier_score("eng.4"))
+        self.assertEqual(rating.tier_score("unknown.league"), 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

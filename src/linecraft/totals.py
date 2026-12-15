@@ -743,6 +743,7 @@ def best_per_game(
     lines: tuple[float, ...] = (2.5, 3.5, 4.5),
     rank_by: str = "score",
     min_p: float = 0.0,
+    strengths: dict[str, tuple[float, float]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Pick the single best Over/Under event for every game on the board.
 
@@ -780,6 +781,11 @@ def best_per_game(
             continue
         lh = (float(home["gfa"]) + float(away["gaa"])) / 2
         la = (float(away["gfa"]) + float(home["gaa"])) / 2
+        if strengths and str(row.get("eventId")) in strengths:
+            from linecraft.rating import adjust_lambdas
+
+            lh, la = adjust_lambdas(lh, la, *strengths[str(row.get("eventId"))])
+            lam = lh + la
         ph, pd, pa = _score_probabilities(lh, la)
         best = None
         for market in grid.get("markets") or []:
