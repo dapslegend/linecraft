@@ -23,9 +23,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from linecraft.espn import _get  # noqa: E402
 
 SPORTS = {
-    "nba": {"path": "basketball/nba", "home_edge": 2.5, "typical": 232.0, "unit": "pts"},
-    "nfl": {"path": "football/nfl", "home_edge": 1.5, "typical": 45.0, "unit": "pts"},
-    "nhl": {"path": "hockey/nhl", "home_edge": 0.2, "typical": 6.3, "unit": "goals"},
+    # clear: minimum net-rating separation before a winner lean is shown at all.
+    # total_gap: minimum distance from a typical line before a total lean is shown.
+    "nba": {"path": "basketball/nba", "home_edge": 2.5, "typical": 232.0, "unit": "pts", "clear": 4.0, "total_gap": 6.0},
+    "nfl": {"path": "football/nfl", "home_edge": 1.5, "typical": 45.0, "unit": "pts", "clear": 3.0, "total_gap": 3.5},
+    "nhl": {"path": "hockey/nhl", "home_edge": 0.2, "typical": 6.3, "unit": "goals", "clear": 0.6, "total_gap": 0.9},
 }
 
 
@@ -110,14 +112,16 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             h_score = hp["net"] + spec["home_edge"]
             a_score = ap["net"]
-            lean = home["name"] if h_score >= a_score else away["name"]
+            diff = h_score - a_score
+            lean = "-" if abs(diff) < spec["clear"] else (home["name"] if diff > 0 else away["name"])
             expected = (hp["pf"] + ap["pa"]) / 2 + (ap["pf"] + hp["pa"]) / 2
-            total = "Over" if expected > spec["typical"] else "Under"
+            gap = expected - spec["typical"]
+            total = "-" if abs(gap) < spec["total_gap"] else ("Over" if gap > 0 else "Under")
             when = str(event.get("date") or "")[11:16]
             print(
                 f"   {when}Z {home['name']:<18} v {away['name']:<18} "
                 f"| form {hp['wins']}-{hp['n'] - hp['wins']} vs {ap['wins']}-{ap['n'] - ap['wins']} "
-                f"| lean {lean:<18} | {total} {spec['typical']:g} (exp {expected:.1f} {spec['unit']})"
+                f"| lean {lean:<18} | {total} {spec['typical']:g} (exp {expected:.1f} {spec['unit']}, gap {gap:+.1f})"
             )
     print("\nLeans only: form-based, not a priced edge and not a lock.")
     return 0
