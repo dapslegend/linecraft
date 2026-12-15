@@ -741,8 +741,14 @@ def best_per_game(
     fixtures: list[dict[str, Any]],
     board: list[dict[str, Any]],
     lines: tuple[float, ...] = (2.5, 3.5, 4.5),
+    rank_by: str = "score",
+    min_p: float = 0.0,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Pick the single best Over/Under event for every game on the board.
+
+    ``rank_by="probability"`` tests every offered market and keeps the most
+    likely outcome instead of the best edge score, and drops a game when that
+    outcome is below ``min_p``.
 
     Current-season last-five form sets the expected total. Under is only ever
     2.5 and Over 2.5 is never used. Recent H2H is a confirmation signal, not a
@@ -772,58 +778,85 @@ def best_per_game(
             break
         if grid is None:
             continue
+        lh = (float(home["gfa"]) + float(away["gaa"])) / 2
+        la = (float(away["gfa"]) + float(home["gaa"])) / 2
+        ph, pd, pa = _score_probabilities(lh, la)
         best = None
         for market in grid.get("markets") or []:
-            if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != TOTALS_MARKET:
+            if not isinstance(market, dict):
+                continue
+            mid = str(market.get("id") or market.get("marketId") or "")
+            if mid not in (TOTALS_MARKET, "10", "19", "20"):
                 continue
             line = _line(str(market.get("specifier") or ""))
-            if line not in lines:
+            if mid == TOTALS_MARKET and line not in lines:
                 continue
             for outcome in market.get("outcomes") or []:
                 if not isinstance(outcome, dict):
                     continue
                 desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
                 side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
-                if not side:
-                    continue
-                if side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01:
-                    continue
-                if side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01:
-                    continue
+                if mid == "10":
+                    key = {"home or draw": ph + pd, "home or away": ph + pa, "draw or away": pd + pa}.get(desc)
+                    if key is None:
+                        continue
+                    label, p = desc.title(), key
+                else:
+                    if not side:
+                        continue
+                    if mid == TOTALS_MARKET:
+                        if side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01:
+                            continue
+                        if side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01:
+                            continue
+                        target = lam
+                    else:
+                        if side != "Over" or line not in (1.5, 2.5):
+                            continue
+                        target = lh if mid == "19" else la
+                    gate = int(math.floor(line)) + 1
+                    p = sum(_poisson(target, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(target, k) for k in range(0, gate))
+                    label = f"{side} {line:g}"
                 try:
                     odds = float(outcome.get("odds"))
                 except (TypeError, ValueError):
                     continue
                 if odds <= 1.0:
                     continue
-                hit = lambda t: t > line if side == "Over" else t < line
-                form_hits = sum(1 for g in home["games"] + away["games"] if hit(int(g["total"])))
-                form_rate = form_hits / (len(home["games"]) + len(away["games"]))
-                h2h_rate = (sum(1 for t in h2h_totals if hit(t)) / len(h2h_totals)) if h2h_totals else 0.0
-                gate = int(math.floor(line)) + 1
-                p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                if mid == TOTALS_MARKET:
+                    hit = lambda t: t > line if side == "Over" else t < line
+                    form_hits = sum(1 for g in home["games"] + away["games"] if hit(int(g["total"])))
+                    form_rate = form_hits / (len(home["games"]) + len(away["games"]))
+                    h2h_rate = (sum(1 for t in h2h_totals if hit(t)) / len(h2h_totals)) if h2h_totals else 0.0
+                else:
+                    form_rate = h2h_rate = 0.0
                 edge = p * odds - 1
                 score = edge + 0.25 * (form_rate + h2h_rate)
                 oid = outcome.get("id") or outcome.get("outcomeId")
                 if not oid:
                     continue
-                if best is None or score > best[0]:
-                    best = (score, f"{side} {line:g}", str(oid), odds, p, form_rate, h2h_rate, edge, line)
+                rank = p if rank_by == "probability" else score
+                if best is None or rank > best[0]:
+                    best = (rank, label, str(oid), odds, p, form_rate, h2h_rate, edge, line, mid)
         if best is None:
             continue
-        score, side, oid, odds, p, form_rate, h2h_rate, edge, line = best
+        score, side, oid, odds, p, form_rate, h2h_rate, edge, line, chosen_market = best
+        if p < min_p:
+            continue
+        specifier = f"total={line:g}" if chosen_market != "10" else ""
         fact = (
             f"ESPN last 5: {row['home']} {home['gfa']:.1f} for/{home['gaa']:.1f} against, "
             f"{row['away']} {away['gfa']:.1f} for/{away['gaa']:.1f} against. "
-            f"{form_rate:.0%} form hit, {h2h_rate:.0%} H2H hit ({len(h2h_totals)} recent) for {side} {line:g}. "
+            f"{form_rate:.0%} form hit, {h2h_rate:.0%} H2H hit ({len(h2h_totals)} recent) for {side}"
+            f"{' ' + format(line, 'g') if line is not None else ''}. "
             f"Model p {p:.2f} at {odds:.2f}, edge {edge:+.2f}."
         )
         keep = {
             "eventId": str(grid.get("eventId")),
             "selection": side,
-            "marketId": TOTALS_MARKET,
+            "marketId": chosen_market,
             "outcomeId": oid,
-            "specifier": f"total={line:g}",
+            "specifier": specifier,
             "odds": f"{odds:.2f}",
             "fact": fact[:180],
             "espnHome": row["home"],
@@ -837,7 +870,7 @@ def best_per_game(
         }
         ready = {
             "eventId": keep["eventId"],
-            "marketId": TOTALS_MARKET,
+            "marketId": chosen_market,
             "specifier": keep["specifier"],
             "outcomeId": oid,
             "odds": f"{odds:.2f}",
