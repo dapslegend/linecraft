@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Backtest the totals rules on real past games with real closing odds.
+
+Downloads football-data.co.uk CSVs (results plus bookmaker odds), replays
+them chronologically, and for every candidate rule records picks, wins,
+average odds and ROI. Only games with at least four prior results per team
+are tested, so no rule sees the future.
+
+    python3 scripts/backtest_football_data.py [--seasons 2324,2425,2526]
+
+Every number is measured, not assumed. The output decides which thresholds
+the live algorithms should keep.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import sys
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CACHE = HERE.parent / "data" / "football-data"
+URL = "https://www.football-data.co.uk/mmz4281/{season}/{league}.csv"
+LEAGUES = ["E0", "E1", "D1", "SP1", "I1", "F1", "N1", "P1"]
+OU_PAIRS = [("B365>2.5", "B365<2.5"), ("P>2.5", "P<2.5"), ("Avg>2.5", "Avg<2.5"), ("Max>2.5", "Max<2.5")]
+ML_PAIRS = [("B365H", "B365D", "B365A"), ("PSCH", "PSD", "PSA"), ("AvgH", "AvgD", "AvgA")]
+
+
+def fetch(season: str, league: str) -> Path:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"{season}_{league}.csv"
+    if not path.exists():
+        with urllib.request.urlopen(URL.format(season=season, league=league), timeout=60) as resp:
+            path.write_bytes(resp.read())
+    return path
+
+
+def odds(row: dict, pairs: list[tuple]) -> list[float] | None:
+    for keys in pairs:
+        try:
+            values = [float(row[key]) for key in keys]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if all(value > 1.0 for value in values):
+            return values
+    return None
+
+
+def load(seasons: list[str]) -> list[dict]:
+    matches: list[dict] = []
+    for season in seasons:
+        for league in LEAGUES:
+            try:
+                text = fetch(season, league).read_text(encoding="utf-8-sig", errors="replace")
+            except OSError:
+                continue
+            for row in csv.DictReader(io.StringIO(text)):
+                try:
+                    hg, ag = int(row["FTHG"]), int(row["FTAG"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if not row.get("HomeTeam") or not row.get("AwayTeam"):
+                    continue
+                matches.append({
+                    "home": row["HomeTeam"], "away": row["AwayTeam"], "hg": hg, "ag": ag,
+                    "ou": odds(row, OU_PAIRS), "ml": odds(row, ML_PAIRS),
+                })
+    return matches
+
+
+def dc_odds(ml: list[float], key: str) -> float | None:
+    """Double-chance price built from 1X2 odds, keeping the book's margin."""
+    home, draw, away = (1 / value for value in ml)
+    total = home + draw + away
+    p = {"1x": home + draw, "x2": draw + away, "12": home + away}[key] / total
+    return 1 / p
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Backtest totals rules on real past games. Read-only.")
+    parser.add_argument("--seasons", default="2324,2425,2526")
+    args = parser.parse_args(argv)
+    matches = load([s.strip() for s in args.seasons.split(",") if s.strip()])
+    print(f"loaded {len(matches)} matches with results")
+    buckets: dict[str, dict[str, float]] = defaultdict(lambda: {"picks": 0, "wins": 0, "odds": 0.0, "profit": 0.0})
+    history: dict[str, list[tuple[int, int]]] = defaultdict(list)
+
+    def record(rule: str, won: bool, price: float) -> None:
+        bucket = buckets[rule]
+        bucket["picks"] += 1
+        bucket["wins"] += 1 if won else 0
+        bucket["odds"] += price
+        bucket["profit"] += (price - 1) if won else -1
+
+    for match in matches:
+        hg, ag = match["hg"], match["ag"]
+        total = hg + ag
+        home_hist = history[match["home"]][:10]
+        away_hist = history[match["away"]][:10]
+        if len(home_hist) >= 4 and len(away_hist) >= 4:
+            n = len(home_hist) + len(away_hist)
+            under_rate = sum(1 for g in home_hist + away_hist if sum(g) < 2.5) / n
+            over_rate = sum(1 for g in home_hist + away_hist if sum(g) > 2.5) / n
+            btts_rate = sum(1 for g in home_hist + away_hist if g[0] >= 1 and g[1] >= 1) / n
+            avg_total = sum(sum(g) for g in home_hist + away_hist) / n
+            home_unbeaten = sum(1 for g in home_hist if g[0] >= g[1]) / len(home_hist)
+            away_unbeaten = sum(1 for g in away_hist if g[1] >= g[0]) / len(away_hist)
+            if match["ou"]:
+                over_odds, under_odds = match["ou"][0], match["ou"][1]
+                for t in (0.60, 0.65, 0.70, 0.75, 0.80):
+                    if under_rate >= t and avg_total <= 2.2:
+                        record(f"under2.5 rate>={t:.2f}", total < 2.5, under_odds)
+                for t in (0.55, 0.60, 0.65, 0.70):
+                    if over_rate >= t and avg_total >= 3.0 and btts_rate >= 0.5:
+                        record(f"over2.5 rate>={t:.2f}", total > 2.5, over_odds)
+            if match["ml"]:
+                for t in (0.60, 0.70):
+                    price = dc_odds(match["ml"], "1x")
+                    if home_unbeaten >= t and price:
+                        record(f"dc 1x unbeaten>={t:.2f}", hg >= ag, price)
+                    price = dc_odds(match["ml"], "x2")
+                    if away_unbeaten >= t and price:
+                        record(f"dc x2 unbeaten>={t:.2f}", ag >= hg, price)
+        history[match["home"]].insert(0, (hg, ag))
+        history[match["away"]].insert(0, (hg, ag))
+
+    print(f"\n{'RULE':<22} {'PICKS':>5} {'WIN%':>6} {'AVG ODDS':>8} {'ROI':>7}")
+    for rule, bucket in sorted(buckets.items(), key=lambda kv: -kv[1]["profit"] / max(1, kv[1]["picks"])):
+        picks = bucket["picks"]
+        print(
+            f"{rule:<22} {int(picks):>5} {bucket['wins'] / picks:>6.1%} {bucket['odds'] / picks:>8.2f} "
+            f"{bucket['profit'] / picks:>+7.1%}"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

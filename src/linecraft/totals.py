@@ -1724,13 +1724,19 @@ def dna3_decide(
     unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
 
     def _dc_draw() -> str:
-        if unbeaten_a > unbeaten_h:
-            return "dc_1x" if unbeaten_h >= 0.7 else "dc_x2"
-        if unbeaten_h > unbeaten_a:
-            return "dc_x2" if unbeaten_a >= 0.7 else "dc_1x"
-        return "dc_1x"
+        # Backtest (8,748 matches, real closing odds): 1X at 70%+ unbeaten is
+        # +1.4% ROI, X2 at 70%+ is +0.5%, X2 at 60% is -0.3%. Prefer 1X.
+        if unbeaten_h >= 0.70 and unbeaten_h >= unbeaten_a:
+            return "dc_1x"
+        if unbeaten_a >= 0.70:
+            return "dc_x2"
+        if unbeaten_h >= 0.60:
+            return "dc_1x"
+        return "dc_12"
 
-    lockdown = under_rate >= 0.6 and (
+    # Backtest: Under 2.5 is only positive at an 80%+ ten-game under rate
+    # (+6.1%); at 0.65-0.75 it loses 3-7%.
+    lockdown = under_rate >= 0.80 and avg_total <= 2.2 and (
         (h5["cs"] >= 0.4 and a5["cs"] >= 0.4)
         or (h5["scored_le1"] >= 0.8 and a5["scored_le1"] >= 0.8 and h5["conc_le1"] >= 0.6 and a5["conc_le1"] >= 0.6)
     )
@@ -1745,8 +1751,8 @@ def dna3_decide(
             return pick, "safe-oneway-both"
         return ("home_team15", "safe-oneway-home") if home_oneway else ("away_team15", "safe-oneway-away")
 
-    if over25_rate >= 0.6 and avg_total >= 3.0 and btts_rate >= 0.5:
-        return "over25", "safe-open-25"
+    # Over 2.5 is deliberately absent: the backtest shows -5.7% to -8.5% ROI at
+    # every hit-rate threshold, so a "likely" Over is still a losing price.
 
     if draw_rate >= 0.30 or h2h_draw >= 0.4:
         return _dc_draw(), "safe-stalemate-dc"

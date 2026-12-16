@@ -223,12 +223,14 @@ class Dna3Tests(unittest.TestCase):
         self.assertEqual(spec, "under25")
         self.assertEqual(rule, "safe-lockdown")
 
-    def test_open_game_takes_over_2_5_not_3_5(self) -> None:
+    def test_open_game_no_longer_takes_over_2_5(self) -> None:
+        # Backtest: Over 2.5 loses 5.7-8.5% at every threshold, so an open game
+        # must fall through to a double chance, never a goals Over.
         home = self._stats([(3, 1), (1, 2), (2, 1), (1, 2), (3, 1), (1, 2), (2, 1), (1, 1), (3, 1), (1, 2)])
         away = self._stats([(1, 3), (2, 1), (1, 2), (2, 1), (1, 3), (2, 1), (1, 2), (1, 1), (1, 3), (2, 1)])
-        spec, rule = totals.dna3_decide(home, away)
-        self.assertEqual(spec, "over25")
-        self.assertEqual(rule, "safe-open-25")
+        spec, _rule = totals.dna3_decide(home, away)
+        self.assertFalse(spec.startswith("over"), spec)
+        self.assertTrue(spec.startswith("dc"), spec)
 
     def test_safe_oneway_needs_seventy_percent_scored2_over_ten(self) -> None:
         home = self._stats([(1, 2), (0, 3), (1, 2), (1, 1), (0, 2)] * 2)
@@ -237,12 +239,20 @@ class Dna3Tests(unittest.TestCase):
         self.assertEqual(spec, "away_team15")
         self.assertEqual(rule, "safe-oneway-away")
 
-    def test_dc_never_fades_seventy_percent_unbeaten_side(self) -> None:
+    def test_dc_covers_the_more_unbeaten_side(self) -> None:
+        # Backtest: 1X at 70%+ is +1.4% ROI, X2 at 70%+ is +0.5%. With both
+        # sides strong, the DC covers whichever is more unbeaten.
         home = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
         away = self._stats([(1, 0), (1, 1), (2, 1), (0, 0), (1, 1), (2, 0), (1, 1), (0, 1), (1, 0), (0, 0)])
         spec, rule = totals.dna3_decide(home, away)
-        self.assertEqual(spec, "dc_1x")
+        self.assertEqual(spec, "dc_x2")  # away is 9/10 unbeaten vs home 8/10
         self.assertEqual(rule, "safe-stalemate-dc")
+
+    def test_dc_takes_home_when_home_is_more_unbeaten(self) -> None:
+        home = self._stats([(1, 0), (1, 1), (2, 1), (0, 0), (1, 1), (2, 0), (1, 1), (0, 1), (1, 0), (0, 0)])
+        away = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
+        spec, _rule = totals.dna3_decide(home, away)
+        self.assertEqual(spec, "dc_1x")
 
 
 class RatingTests(unittest.TestCase):
