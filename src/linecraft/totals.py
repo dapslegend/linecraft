@@ -802,9 +802,23 @@ def best_per_game(
                 continue
             if mid == FIRST_HALF_MARKET and line not in (0.5, 1.5):
                 continue
+            # De-vig the market's own prices: the model must see what the
+            # bookmaker thinks, normalized to sum to one.
+            implied: dict[int, float] = {}
+            for out in market.get("outcomes") or []:
+                if not isinstance(out, dict):
+                    continue
+                try:
+                    price = float(out.get("odds"))
+                except (TypeError, ValueError):
+                    continue
+                if price > 1.0:
+                    implied[id(out)] = 1.0 / price
+            overround = sum(implied.values()) or 1.0
             for outcome in market.get("outcomes") or []:
                 if not isinstance(outcome, dict):
                     continue
+                market_p = implied.get(id(outcome), 0.0) / overround
                 desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
                 side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
                 if mid == "10":
@@ -863,6 +877,9 @@ def best_per_game(
                     h2h_rate = (sum(1 for t in h2h_totals if hit(t)) / len(h2h_totals)) if h2h_totals else 0.0
                 else:
                     form_rate = h2h_rate = 0.0
+                # Blend the model with the normalized market price. A leg the
+                # market prices at 28% can never be reported as 83% sure.
+                p = 0.5 * p + 0.5 * market_p
                 edge = p * odds - 1
                 score = edge + 0.25 * (form_rate + h2h_rate)
                 oid = outcome.get("id") or outcome.get("outcomeId")
