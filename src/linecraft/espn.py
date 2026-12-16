@@ -14,6 +14,7 @@ import json
 import os
 import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 from typing import Any
@@ -56,7 +57,34 @@ def _context() -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+_CACHE: dict[str, Any] = {}
+
+
+def _proxy_get(url: str, timeout: int) -> Any:
+    """Fetch through ScrapingBee when ESPN blocks the direct call.
+
+    The key is read from SCRAPINGBEE_API_KEY and is never stored in the repo.
+    """
+    key = os.environ.get("SCRAPINGBEE_API_KEY", "")
+    if not key:
+        return None
+    proxy = (
+        "https://app.scrapingbee.com/api/v1/?api_key="
+        + urllib.parse.quote(key, safe="")
+        + "&url="
+        + urllib.parse.quote(url, safe="")
+    )
+    req = urllib.request.Request(proxy, headers={"User-Agent": UA, "Accept": "application/json"}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=max(timeout, 60), context=_context()) as resp:
+            return json.loads(resp.read().decode())
+    except (urllib.error.HTTPError, urllib.error.URLError, json.JSONDecodeError, TimeoutError):
+        return None
+
+
 def _get(url: str, timeout: int = 30) -> Any:
+    if url in _CACHE:
+        return _CACHE[url]
     req = urllib.request.Request(
         url,
         headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"},
@@ -64,8 +92,15 @@ def _get(url: str, timeout: int = 30) -> Any:
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=_context()) as resp:
-            return json.loads(resp.read().decode())
+            payload = json.loads(resp.read().decode())
+            _CACHE[url] = payload
+            return payload
     except urllib.error.HTTPError as exc:
+        if exc.code in (403, 429):
+            proxied = _proxy_get(url, timeout)
+            if proxied is not None:
+                _CACHE[url] = proxied
+                return proxied
         raise EspnError(f"HTTP {exc.code} for {url}") from exc
     except urllib.error.URLError as exc:
         raise EspnError(f"network error for {url}: {exc.reason}") from exc

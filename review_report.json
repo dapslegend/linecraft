@@ -5,7 +5,7 @@
    "algo": "disciplined",
    "date": "2026-12-12",
    "tally": {
-    "unmatched": 1
+    "loss": 1
    },
    "legs": [
     {
@@ -15,8 +15,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.15,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     }
    ]
   },
@@ -25,7 +28,8 @@
    "algo": "per-game",
    "date": "2026-12-12",
    "tally": {
-    "unmatched": 15
+    "loss": 6,
+    "win": 9
    },
    "legs": [
     {
@@ -35,8 +39,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.15,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Gil Vicente Barcelos",
@@ -45,8 +52,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.89,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      4
+     ]
     },
     {
      "home": "Cagliari",
@@ -55,8 +65,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.77,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      0
+     ]
     },
     {
      "home": "Paderborn",
@@ -65,8 +78,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
     },
     {
      "home": "Malaga CF",
@@ -75,8 +91,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.58,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
     },
     {
      "home": "Villarreal",
@@ -85,8 +104,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.8,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Le Havre",
@@ -95,8 +117,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.91,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Cologne",
@@ -105,8 +130,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.89,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Lecce",
@@ -115,8 +143,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.05,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      1
+     ]
     },
     {
      "home": "Fulham",
@@ -125,8 +156,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.05,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
     },
     {
      "home": "Levante",
@@ -135,8 +169,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      3,
+      3
+     ]
     },
     {
      "home": "PEC Zwolle",
@@ -145,8 +182,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.05,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
     },
     {
      "home": "Ipswich Town",
@@ -155,8 +195,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.3,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      3
+     ]
     },
     {
      "home": "Angers",
@@ -165,8 +208,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.7,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
     },
     {
      "home": "Maritimo Madeira",
@@ -175,8 +221,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 4.0,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
     }
    ]
   },
@@ -185,7 +234,8 @@
    "algo": "dna",
    "date": "2026-12-12",
    "tally": {
-    "unmatched": 26
+    "loss": 15,
+    "win": 11
    },
    "legs": [
     {
@@ -195,8 +245,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      3,
+      3
+     ]
     },
     {
      "home": "Cagliari",
@@ -205,8 +258,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.74,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      0
+     ]
     },
     {
      "home": "Borussia Dortmund",
@@ -215,8 +271,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 3.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      4,
+      2
+     ]
     },
     {
      "home": "Cologne",
@@ -225,8 +284,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.89,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Paderborn",
@@ -235,8 +297,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
     },
     {
      "home": "Stuttgart",
@@ -245,8 +310,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 3.25,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Fulham",
@@ -255,8 +323,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.05,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
     },
     {
      "home": "Ipswich Town",
@@ -265,8 +336,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.25,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      3
+     ]
     },
     {
      "home": "Liverpool",
@@ -275,8 +349,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.7,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      0
+     ]
     },
     {
      "home": "Villarreal",
@@ -285,8 +362,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.8,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "FC Utrecht",
@@ -295,8 +375,11 @@
      "selection": "Over",
      "line": 4.5,
      "odds": 4.4,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
     },
     {
      "home": "Estoril Praia",
@@ -305,8 +388,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 3.7,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Lecce",
@@ -315,8 +401,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.05,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      1
+     ]
     },
     {
      "home": "Man City",
@@ -325,8 +414,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.85,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      3,
+      3
+     ]
     },
     {
      "home": "Borussia Monchengladbach",
@@ -335,8 +427,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 3.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Malaga CF",
@@ -345,8 +440,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.58,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
     },
     {
      "home": "SC Heerenveen",
@@ -355,8 +453,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 3.0,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      3,
+      0
+     ]
     },
     {
      "home": "Maritimo Madeira",
@@ -365,8 +466,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 3.6,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Angers",
@@ -375,8 +479,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.7,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
     },
     {
      "home": "Brest",
@@ -385,8 +492,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.15,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      1
+     ]
     },
     {
      "home": "Le Havre",
@@ -395,8 +505,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.91,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Nice",
@@ -405,8 +518,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.45,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Como 1907",
@@ -415,8 +531,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.15,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "PEC Zwolle",
@@ -425,8 +544,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.05,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
     },
     {
      "home": "Betis",
@@ -435,8 +557,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 3.75,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Gil Vicente Barcelos",
@@ -445,8 +570,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.89,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      4
+     ]
     }
    ]
   },
@@ -455,7 +583,8 @@
    "algo": "dna",
    "date": "2026-12-13",
    "tally": {
-    "unmatched": 31
+    "win": 19,
+    "loss": 12
    },
    "legs": [
     {
@@ -465,8 +594,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.15,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Lazio",
@@ -475,8 +607,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.4,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Atletico Madrid",
@@ -485,8 +620,11 @@
      "selection": "Home or Away",
      "line": null,
      "odds": 1.19,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "FC Groningen",
@@ -495,8 +633,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      6,
+      5
+     ]
     },
     {
      "home": "Willem II Tilburg",
@@ -505,8 +646,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.65,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      0
+     ]
     },
     {
      "home": "Arsenal",
@@ -515,8 +659,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Brighton",
@@ -525,8 +672,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.22,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Sunderland AFC",
@@ -535,8 +685,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.28,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Lorient",
@@ -545,8 +698,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.39,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Inter",
@@ -555,8 +711,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.32,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      3
+     ]
     },
     {
      "home": "Mainz",
@@ -565,8 +724,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.5,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
     },
     {
      "home": "RC Deportivo de A Coruna",
@@ -575,8 +737,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.33,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Moreirense FC",
@@ -585,8 +750,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.35,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Alkmaar",
@@ -595,8 +763,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      1
+     ]
     },
     {
      "home": "Coventry City",
@@ -605,8 +776,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.8,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
     },
     {
      "home": "Hoffenheim",
@@ -615,8 +789,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.78,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      1
+     ]
     },
     {
      "home": "Parma Calcio",
@@ -625,8 +802,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.74,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
     },
     {
      "home": "Real Sociedad",
@@ -635,8 +815,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 3.0,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Vitoria SC Guimaraes",
@@ -645,8 +828,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.77,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Werder Bremen",
@@ -655,8 +841,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.92,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      3
+     ]
     },
     {
      "home": "Ajax",
@@ -665,8 +854,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.26,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Crystal Palace",
@@ -675,8 +867,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 2.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Lyon",
@@ -685,8 +880,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Napoli",
@@ -695,8 +893,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Real Madrid",
@@ -705,8 +906,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.03,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      5,
+      0
+     ]
     },
     {
      "home": "FC Porto",
@@ -715,8 +919,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.27,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
     },
     {
      "home": "Atalanta",
@@ -725,8 +932,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.76,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      0
+     ]
     },
     {
      "home": "Juventus",
@@ -735,8 +945,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.11,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Hull City",
@@ -745,8 +958,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.91,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Espanyol",
@@ -755,8 +971,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.42,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Benfica",
@@ -765,8 +984,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.14,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
     }
    ]
   },
@@ -775,7 +997,8 @@
    "algo": "dna2",
    "date": "2026-12-13",
    "tally": {
-    "unmatched": 31
+    "win": 21,
+    "loss": 10
    },
    "legs": [
     {
@@ -785,8 +1008,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.15,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Lazio",
@@ -795,8 +1021,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.34,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Atletico Madrid",
@@ -805,8 +1034,11 @@
      "selection": "Home or Away",
      "line": null,
      "odds": 1.19,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "FC Groningen",
@@ -815,8 +1047,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      6,
+      5
+     ]
     },
     {
      "home": "Willem II Tilburg",
@@ -825,8 +1060,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.65,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      0
+     ]
     },
     {
      "home": "Arsenal",
@@ -835,8 +1073,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 2.1,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Brighton",
@@ -845,8 +1086,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.22,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Sunderland AFC",
@@ -855,8 +1099,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.28,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Lorient",
@@ -865,8 +1112,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.51,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Inter",
@@ -875,8 +1125,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.31,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      3
+     ]
     },
     {
      "home": "Mainz",
@@ -885,8 +1138,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.5,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
     },
     {
      "home": "RC Deportivo de A Coruna",
@@ -895,8 +1151,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.33,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Moreirense FC",
@@ -905,8 +1164,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.35,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Alkmaar",
@@ -915,8 +1177,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      1
+     ]
     },
     {
      "home": "Coventry City",
@@ -925,8 +1190,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.65,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
     },
     {
      "home": "Hoffenheim",
@@ -935,8 +1203,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.33,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      3,
+      1
+     ]
     },
     {
      "home": "Parma Calcio",
@@ -945,8 +1216,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.19,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
     },
     {
      "home": "Real Sociedad",
@@ -955,8 +1229,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.66,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Vitoria SC Guimaraes",
@@ -965,8 +1242,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.77,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Werder Bremen",
@@ -975,8 +1255,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.54,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      3
+     ]
     },
     {
      "home": "Ajax",
@@ -985,8 +1268,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 1.75,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Crystal Palace",
@@ -995,8 +1281,11 @@
      "selection": "Over",
      "line": 3.5,
      "odds": 2.25,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Lyon",
@@ -1005,8 +1294,11 @@
      "selection": "Home or Away",
      "line": null,
      "odds": 1.32,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Napoli",
@@ -1015,8 +1307,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.36,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Real Madrid",
@@ -1025,8 +1320,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.16,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      5,
+      0
+     ]
     },
     {
      "home": "FC Porto",
@@ -1035,8 +1333,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.27,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
     },
     {
      "home": "Atalanta",
@@ -1045,8 +1346,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.25,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      0
+     ]
     },
     {
      "home": "Juventus",
@@ -1055,8 +1359,11 @@
      "selection": "Home or Away",
      "line": null,
      "odds": 1.19,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Hull City",
@@ -1065,8 +1372,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.91,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Espanyol",
@@ -1075,8 +1385,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.42,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Benfica",
@@ -1085,8 +1398,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.5,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
     }
    ]
   },
@@ -1095,7 +1411,8 @@
    "algo": "dna3",
    "date": "2026-12-13",
    "tally": {
-    "unmatched": 26
+    "loss": 5,
+    "win": 21
    },
    "legs": [
     {
@@ -1105,8 +1422,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 2.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      4,
+      1
+     ]
     },
     {
      "home": "Brighton",
@@ -1115,8 +1435,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.21,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Sunderland AFC",
@@ -1125,8 +1448,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.27,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Lorient",
@@ -1135,8 +1461,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.59,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Inter",
@@ -1145,8 +1474,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.47,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      3
+     ]
     },
     {
      "home": "Mainz",
@@ -1155,8 +1487,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.91,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      4
+     ]
     },
     {
      "home": "RC Deportivo de A Coruna",
@@ -1165,8 +1500,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.32,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Moreirense FC",
@@ -1175,8 +1513,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 2.35,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      2
+     ]
     },
     {
      "home": "Alkmaar",
@@ -1185,8 +1526,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.2,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      0,
+      1
+     ]
     },
     {
      "home": "Coventry City",
@@ -1195,8 +1539,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.63,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
     },
     {
      "home": "Hoffenheim",
@@ -1205,8 +1552,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.26,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      1
+     ]
     },
     {
      "home": "Parma Calcio",
@@ -1215,8 +1565,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.84,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      1,
+      0
+     ]
     },
     {
      "home": "Real Sociedad",
@@ -1225,8 +1578,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.84,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Vitoria SC Guimaraes",
@@ -1235,8 +1591,11 @@
      "selection": "Draw or Away",
      "line": null,
      "odds": 1.77,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "loss",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Werder Bremen",
@@ -1245,8 +1604,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.53,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      0,
+      3
+     ]
     },
     {
      "home": "Ajax",
@@ -1255,8 +1617,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.29,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Crystal Palace",
@@ -1265,8 +1630,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.52,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      1
+     ]
     },
     {
      "home": "Lyon",
@@ -1275,8 +1643,11 @@
      "selection": "Home or Away",
      "line": null,
      "odds": 1.32,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Napoli",
@@ -1285,8 +1656,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.35,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Real Madrid",
@@ -1295,8 +1669,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.17,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      5,
+      0
+     ]
     },
     {
      "home": "FC Porto",
@@ -1305,8 +1682,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.28,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
     },
     {
      "home": "Atalanta",
@@ -1315,8 +1695,11 @@
      "selection": "Over",
      "line": 2.5,
      "odds": 1.68,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      0
+     ]
     },
     {
      "home": "Juventus",
@@ -1325,8 +1708,11 @@
      "selection": "Home or Away",
      "line": null,
      "odds": 1.19,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
     },
     {
      "home": "Hull City",
@@ -1335,8 +1721,11 @@
      "selection": "Under",
      "line": 2.5,
      "odds": 1.91,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      2,
+      0
+     ]
     },
     {
      "home": "Espanyol",
@@ -1345,8 +1734,11 @@
      "selection": "Home or Draw",
      "line": null,
      "odds": 1.42,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
     },
     {
      "home": "Benfica",
@@ -1355,8 +1747,11 @@
      "selection": "Over",
      "line": 1.5,
      "odds": 1.5,
-     "verdict": "unmatched",
-     "score": null
+     "verdict": "win",
+     "score": [
+      3,
+      2
+     ]
     }
    ]
   }
@@ -1364,131 +1759,131 @@
  "by_algo": {
   "disciplined": {
    "win": 0,
-   "loss": 0,
+   "loss": 1,
    "push": 0,
    "pending": 0,
-   "unmatched": 1,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.0
   },
   "per-game": {
-   "win": 0,
-   "loss": 0,
+   "win": 9,
+   "loss": 6,
    "push": 0,
    "pending": 0,
-   "unmatched": 15,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.6
   },
   "dna": {
-   "win": 0,
-   "loss": 0,
+   "win": 30,
+   "loss": 27,
    "push": 0,
    "pending": 0,
-   "unmatched": 57,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.526
   },
   "dna2": {
-   "win": 0,
-   "loss": 0,
+   "win": 21,
+   "loss": 10,
    "push": 0,
    "pending": 0,
-   "unmatched": 31,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.677
   },
   "dna3": {
-   "win": 0,
-   "loss": 0,
+   "win": 21,
+   "loss": 5,
    "push": 0,
    "pending": 0,
-   "unmatched": 26,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.808
   }
  },
  "by_market": {
   "18 Under 2.5": {
-   "win": 0,
-   "loss": 0,
+   "win": 18,
+   "loss": 15,
    "push": 0,
    "pending": 0,
-   "unmatched": 33,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.545
   },
   "18 Over 3.5": {
-   "win": 0,
-   "loss": 0,
+   "win": 10,
+   "loss": 14,
    "push": 0,
    "pending": 0,
-   "unmatched": 24,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.417
   },
   "18 Over 4.5": {
    "win": 0,
-   "loss": 0,
+   "loss": 1,
    "push": 0,
    "pending": 0,
-   "unmatched": 1,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.0
   },
   "19 Over 1.5": {
-   "win": 0,
+   "win": 15,
    "loss": 0,
    "push": 0,
    "pending": 0,
-   "unmatched": 15,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 1.0
   },
   "10 Home or Away": {
-   "win": 0,
-   "loss": 0,
+   "win": 4,
+   "loss": 2,
    "push": 0,
    "pending": 0,
-   "unmatched": 6,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.667
   },
   "10 Draw or Away": {
-   "win": 0,
-   "loss": 0,
+   "win": 10,
+   "loss": 10,
    "push": 0,
    "pending": 0,
-   "unmatched": 20,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.5
   },
   "10 Home or Draw": {
-   "win": 0,
-   "loss": 0,
+   "win": 13,
+   "loss": 4,
    "push": 0,
    "pending": 0,
-   "unmatched": 17,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.765
   },
   "20 Over 1.5": {
-   "win": 0,
-   "loss": 0,
+   "win": 3,
+   "loss": 1,
    "push": 0,
    "pending": 0,
-   "unmatched": 4,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.75
   },
   "18 Over 2.5": {
-   "win": 0,
-   "loss": 0,
+   "win": 8,
+   "loss": 2,
    "push": 0,
    "pending": 0,
-   "unmatched": 10,
+   "unmatched": 0,
    "unknown": 0,
-   "win_rate": null
+   "win_rate": 0.8
   }
  }
 }
