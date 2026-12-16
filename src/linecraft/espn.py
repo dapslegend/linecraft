@@ -61,25 +61,27 @@ _CACHE: dict[str, Any] = {}
 
 
 def _proxy_get(url: str, timeout: int) -> Any:
-    """Fetch through ScrapingBee when ESPN blocks the direct call.
+    """Fetch through a proxy when ESPN blocks the direct call.
 
-    The key is read from SCRAPINGBEE_API_KEY and is never stored in the repo.
+    Keys are read from the environment (SCRAPINGBEE_API_KEY, SCRAPERAPI_KEY)
+    and are never stored in the repo. ScrapingBee is tried first, then
+    ScraperAPI.
     """
-    key = os.environ.get("SCRAPINGBEE_API_KEY", "")
-    if not key:
-        return None
-    proxy = (
-        "https://app.scrapingbee.com/api/v1/?api_key="
-        + urllib.parse.quote(key, safe="")
-        + "&url="
-        + urllib.parse.quote(url, safe="")
+    providers = (
+        ("https://app.scrapingbee.com/api/v1/", os.environ.get("SCRAPINGBEE_API_KEY", "")),
+        ("https://api.scraperapi.com/", os.environ.get("SCRAPERAPI_KEY", "")),
     )
-    req = urllib.request.Request(proxy, headers={"User-Agent": UA, "Accept": "application/json"}, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=max(timeout, 60), context=_context()) as resp:
-            return json.loads(resp.read().decode())
-    except (urllib.error.HTTPError, urllib.error.URLError, json.JSONDecodeError, TimeoutError):
-        return None
+    for base, key in providers:
+        if not key:
+            continue
+        proxy = base + "?api_key=" + urllib.parse.quote(key, safe="") + "&url=" + urllib.parse.quote(url, safe="")
+        req = urllib.request.Request(proxy, headers={"User-Agent": UA, "Accept": "application/json"}, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=max(timeout, 60), context=_context()) as resp:
+                return json.loads(resp.read().decode())
+        except (urllib.error.HTTPError, urllib.error.URLError, json.JSONDecodeError, TimeoutError):
+            continue
+    return None
 
 
 def _get(url: str, timeout: int = 30) -> Any:
