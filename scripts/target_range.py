@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all", action="store_true", help="take every qualifying game; ignore the odds target")
     parser.add_argument("--rank", choices=["probability", "goals_first"], default="goals_first", help="how to choose a game's outcome")
     parser.add_argument("--objective", choices=["greedy", "prob_opt"], default="greedy", help="greedy = surest legs first; prob_opt = max win probability per unit of odds")
+    parser.add_argument("--split", type=int, default=1, help="book the chosen legs as N separate tickets")
+    parser.add_argument("--split-by", choices=["certainty", "market"], default="certainty", help="certainty = SURE vs NOT SO SURE halves; market = round-robin by market type")
     parser.add_argument("--book", action="store_true")
     args = parser.parse_args(argv)
     config = load_config("config.espn.json")
@@ -91,6 +93,13 @@ def main(argv: list[str] | None = None) -> int:
                 product = candidate
                 break
 
+    # Respect the configured leg cap (best-ranked legs are first).
+    cap = int(config.get("max_legs") or 50)
+    if len(chosen) > cap:
+        chosen = chosen[:cap]
+        product = 1.0
+        for row in chosen:
+            product *= float(row["odds"])
     for row in chosen:
         print(f"{row['selection']:<24} {row['home'][:22]:<22} v {row['away'][:22]:<22} p={row['modelP']:.2f} @ {row['odds']}")
     all_win = 1.0
@@ -104,6 +113,47 @@ def main(argv: list[str] | None = None) -> int:
             return 4
     if not args.book:
         return 0
+    n = max(1, int(args.split))
+    if n > 1:
+        # Certainty: the surest half first, the rest second. Market: round-robin
+        # so each ticket mixes goals, team goals and double chance.
+        if args.split_by == "market":
+            buckets: list[list[dict]] = [[] for _ in range(n)]
+            order: dict[str, int] = {}
+            for row in chosen:
+                key = f"{row['marketId']}:{str(row['selection']).split()[0]}"
+                buckets[order.setdefault(key, len(order) % n)].append(row)
+            labels = [f"MIX {i + 1}" for i in range(n)]
+        else:
+            ordered = sorted(chosen, key=lambda r: float(r.get("modelP") or 0), reverse=True)
+            size = max(1, -(-len(ordered) // n))
+            buckets = [ordered[i * size:(i + 1) * size] for i in range(n)]
+            labels = ["SURE", "NOT SO SURE"] + [f"LESS SURE {i}" for i in range(3, n + 1)]
+        tickets = []
+        for i, group in enumerate(buckets):
+            if not group:
+                continue
+            prod = 1.0
+            chance = 1.0
+            for row in group:
+                prod *= float(row["odds"])
+                chance *= float(row.get("modelP") or 0)
+            result = book_share(config, [
+                {"eventId": r["eventId"], "marketId": r["marketId"], "specifier": r["specifier"], "outcomeId": r["outcomeId"], "odds": r["odds"]}
+                for r in group
+            ])
+            code = ((result.get("data") or {}).get("shareCode") or result.get("shareCode"))
+            ok = str(result.get("bizCode")) == "10000" and bool(code)
+            tickets.append({
+                "ticket": labels[i] if i < len(labels) else f"TICKET {i + 1}",
+                "shareCode": code if ok else None,
+                "bizCode": result.get("bizCode"),
+                "n": len(group),
+                "combined": round(prod, 2),
+                "allWin": f"{chance:.4%}",
+            })
+        print(json.dumps(tickets, indent=1))
+        return 0 if all(t["shareCode"] for t in tickets) else 5
     result = book_share(config, [
         {"eventId": r["eventId"], "marketId": r["marketId"], "specifier": r["specifier"], "outcomeId": r["outcomeId"], "odds": r["odds"]}
         for r in chosen
