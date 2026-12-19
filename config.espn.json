@@ -31,7 +31,7 @@
   "markets": { "Football": ["18", "10", "19", "20", "68"] },
   "odds": { "min": 1.4, "max": 50.0 },
   "hold_max": 0.12,
-  "max_legs": 50,
+  "max_legs": 100,
   "batch_size": 2,
   "max_board": 300,
   "grok": {

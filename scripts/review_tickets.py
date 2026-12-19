@@ -23,7 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from linecraft.espn import BASE, EspnError, _get  # noqa: E402
 from linecraft.totals import _norm, _similar  # noqa: E402
 
-LEAGUES = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "ned.1", "por.1"]
+LEAGUES = [
+    "eng.1", "eng.2", "eng.3", "eng.4", "eng.league_cup", "eng.fa",
+    "esp.1", "esp.2", "esp.copa_del_rey", "ita.1", "ita.2", "ita.coppa_italia",
+    "ger.1", "ger.2", "fra.1", "fra.2", "ned.1", "por.1", "bel.1", "tur.1",
+    "gre.1", "ksa.1", "rsa.1", "jpn.1", "col.1", "sco.1", "sui.1", "aut.1",
+    "den.1", "pol.1", "mex.1", "arg.1", "bra.1", "usa.1",
+]
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "review_report.json"
 
@@ -87,6 +93,10 @@ def grade(leg: list, event: dict | None) -> str:
     hg, ag = event["hg"], event["ag"]
     total = hg + ag
     market, selection, line = str(leg[2]), str(leg[3]).lower(), leg[4]
+    if market == "68":
+        # First-half lines need the half-time score, which the final
+        # scoreboard does not carry. Say so instead of guessing.
+        return "ungraded_half"
     if market == "18":
         if line is not None and total == line:
             return "push"

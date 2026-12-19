@@ -745,6 +745,7 @@ def best_per_game(
     rank_by: str = "score",
     min_p: float = 0.0,
     strengths: dict[str, tuple[float, float]] | None = None,
+    force: dict[str, str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Pick the single best Over/Under event for every game on the board.
 
@@ -791,6 +792,10 @@ def best_per_game(
         best = None
         goals_best = None
         dc_best = None
+        forced = None
+        forced_best = None
+        if force:
+            forced = force.get(_norm(row["home"])) or force.get(_norm(row["away"]))
         for market in grid.get("markets") or []:
             if not isinstance(market, dict):
                 continue
@@ -861,6 +866,28 @@ def best_per_game(
                         if side != "Over" or line not in (1.5, 2.5):
                             continue
                         target = lh if mid == "19" else la
+                        # Per-line evidence: Over 1.5 needs 2+ goals, Over 2.5
+                        # needs 3+. A high scorer keeps a high observed rate at
+                        # the higher line, so it gets the appropriate Over.
+                        team_games = home["games"] if mid == "19" else away["games"]
+                        needed = int(math.floor(line)) + 1
+                        observed = sum(1 for g in team_games if int(g["gf"]) >= needed) / max(1, len(team_games))
+                        if observed < 0.5:
+                            continue
+                        p = min(sum(_poisson(target, k) for k in range(needed, 30)), observed + 0.10, 0.90)
+                        label = f"{side} {line:g}"
+                        odds = float(outcome.get("odds") or 0)
+                        market_p = implied.get(id(outcome), 0.0) / overround
+                        blended = 0.5 * p + 0.5 * market_p
+                        if odds > 1.0:
+                            # Rank by expected value so a 2.5 line with real
+                            # support beats a 1.5 line at a tiny price.
+                            cand = (blended * odds, label, str(outcome.get("id") or ""), odds, p, 0.0, 0.0, blended * odds - 1, line, mid)
+                            if cand[2] and (best is None or cand[0] > best[0]):
+                                best = cand
+                            if forced and cand[2] and label.lower().startswith(forced.lower()) and (forced_best is None or cand[0] > forced_best[0]):
+                                forced_best = cand
+                        continue
                     gate = int(math.floor(line)) + 1
                     p = sum(_poisson(target, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(target, k) for k in range(0, gate))
                     label = f"{side} {line:g}"
@@ -886,6 +913,8 @@ def best_per_game(
                 if not oid:
                     continue
                 cand = (p, label, str(oid), odds, p, form_rate, h2h_rate, edge, line, mid)
+                if forced and label.lower().startswith(forced.lower()) and (forced_best is None or cand[0] > forced_best[0]):
+                    forced_best = cand
                 if rank_by == "goals_first":
                     # Keep the best goals and the best win/draw apart, then
                     # choose: goals by default, the higher-odds side otherwise.
@@ -905,6 +934,9 @@ def best_per_game(
                 best = goals_best if goals_best[3] >= dc_best[3] else dc_best
             else:
                 best = goals_best or dc_best
+        if forced_best is not None:
+            # The user asked for this game's pick explicitly, so take it.
+            best = forced_best
         if best is None:
             continue
         score, side, oid, odds, p, form_rate, h2h_rate, edge, line, chosen_market = best

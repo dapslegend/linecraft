@@ -84,21 +84,40 @@ def _proxy_get(url: str, timeout: int) -> Any:
     return None
 
 
-def _get(url: str, timeout: int = 30) -> Any:
-    if url in _CACHE:
-        return _CACHE[url]
+def _mirror(url: str) -> str | None:
+    """ESPN's web host serves the same paths when the main host is blocked."""
+    if url.startswith("https://site.api.espn.com/"):
+        return "https://site.web.api.espn.com/" + url[len("https://site.api.espn.com/"):]
+    return None
+
+
+def _fetch(url: str, timeout: int) -> Any:
     req = urllib.request.Request(
         url,
         headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"},
         method="GET",
     )
+    with urllib.request.urlopen(req, timeout=timeout, context=_context()) as resp:
+        return json.loads(resp.read().decode())
+
+
+def _get(url: str, timeout: int = 30) -> Any:
+    if url in _CACHE:
+        return _CACHE[url]
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=_context()) as resp:
-            payload = json.loads(resp.read().decode())
-            _CACHE[url] = payload
-            return payload
+        payload = _fetch(url, timeout)
+        _CACHE[url] = payload
+        return payload
     except urllib.error.HTTPError as exc:
         if exc.code in (403, 429):
+            mirror = _mirror(url)
+            if mirror:
+                try:
+                    payload = _fetch(mirror, timeout)
+                    _CACHE[url] = payload
+                    return payload
+                except (urllib.error.HTTPError, urllib.error.URLError, json.JSONDecodeError):
+                    pass
             proxied = _proxy_get(url, timeout)
             if proxied is not None:
                 _CACHE[url] = proxied

@@ -75,12 +75,27 @@ def sporty_events(sport_id: str, market_ids: list[str]) -> list[dict]:
 
 
 def match_event(events: list[dict], home: str, away: str) -> dict | None:
+    """Match by both club names; tolerate a reversed home/away listing."""
     best = None
     for event in events:
-        pair = min(totals._similar(totals._norm(home), totals._norm(event["home"])), totals._similar(totals._norm(away), totals._norm(event["away"])))
+        direct = min(
+            totals._similar(totals._norm(home), totals._norm(event["home"])),
+            totals._similar(totals._norm(away), totals._norm(event["away"])),
+        )
+        reversed_pair = min(
+            totals._similar(totals._norm(home), totals._norm(event["away"])),
+            totals._similar(totals._norm(away), totals._norm(event["home"])),
+        )
+        pair = max(direct, reversed_pair)
         if pair >= 0.8 and (best is None or pair > best[0]):
-            best = (pair, event)
-    return best[1] if best else None
+            best = (pair, event, direct >= reversed_pair)
+    if not best:
+        return None
+    event = dict(best[1])
+    if not best[2]:
+        event["home"], event["away"] = event["away"], event["home"]
+        event["_flipped"] = True
+    return event
 
 
 def outcome(event: dict, market_id: str, wanted: str, line: float | None = None) -> dict | None:
@@ -152,7 +167,11 @@ def main(argv: list[str] | None = None) -> int:
             if grid is None:
                 notes.append(f"{key} {home['name']} v {away['name']}: no Sporty match")
                 continue
-            pick = outcome(grid, winner_mid, "Home" if home_wins else "Away")
+            want = "Home" if home_wins else "Away"
+            if grid.get("_flipped"):
+                # Our home team is listed as the away side on Sporty.
+                want = "Away" if want == "Home" else "Home"
+            pick = outcome(grid, winner_mid, want)
             if pick is None or float(pick["odds"]) < 1.30:
                 expected = (hp["pf"] + ap["pa"]) / 2 + (ap["pf"] + hp["pa"]) / 2
                 lines = sorted({totals._line(str(m.get("specifier") or "")) for m in grid["markets"]

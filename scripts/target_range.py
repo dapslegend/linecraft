@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--objective", choices=["greedy", "prob_opt"], default="greedy", help="greedy = surest legs first; prob_opt = max win probability per unit of odds")
     parser.add_argument("--split", type=int, default=1, help="book the chosen legs as N separate tickets")
     parser.add_argument("--split-by", choices=["certainty", "market"], default="certainty", help="certainty = SURE vs NOT SO SURE halves; market = round-robin by market type")
+    parser.add_argument("--force", help="Override a game's pick, comma list of Team=Selection (e.g. 'Aston Villa=Over 3.5')")
     parser.add_argument("--book", action="store_true")
     args = parser.parse_args(argv)
     config = load_config("config.espn.json")
@@ -58,7 +59,14 @@ def main(argv: list[str] | None = None) -> int:
     # position and urgency, so a League Two side cannot out-rank a top club.
     rows = espn.research_fixtures(fixtures, line=2.5, last_n=10)
     strengths = rating.build_strengths(rows, espn.h2h, lambda team_id: espn.team_league_index().get(team_id, ""))
-    _, ready = totals.best_per_game(fixtures, board, rank_by=args.rank, min_p=args.min_p, strengths=strengths)
+    force: dict[str, str] = {}
+    for item in (args.force or "").split(","):
+        if "=" in item:
+            team, selection = item.split("=", 1)
+            force[totals._norm(team.strip())] = selection.strip()
+    _, ready = totals.best_per_game(
+        fixtures, board, rank_by=args.rank, min_p=args.min_p, strengths=strengths, force=force or None
+    )
     if not ready:
         print("NO_PICKS")
         return 3
