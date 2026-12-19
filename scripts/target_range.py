@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--split", type=int, default=1, help="book the chosen legs as N separate tickets")
     parser.add_argument("--split-by", choices=["certainty", "market"], default="certainty", help="certainty = SURE vs NOT SO SURE halves; market = round-robin by market type")
     parser.add_argument("--force", help="Override a game's pick, comma list of Team=Selection (e.g. 'Aston Villa=Over 3.5')")
+    parser.add_argument("--top", type=int, default=0, help="Keep only the n best-ranked legs after selection")
+    parser.add_argument("--tops", default="", help="Book several sizes from the same ranked pool, e.g. 25,15")
     parser.add_argument("--book", action="store_true")
     args = parser.parse_args(argv)
     config = load_config("config.espn.json")
@@ -103,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # Respect the configured leg cap (best-ranked legs are first).
     cap = int(config.get("max_legs") or 50)
+    if args.top:
+        cap = min(cap, args.top)
     if len(chosen) > cap:
         chosen = chosen[:cap]
         product = 1.0
@@ -121,6 +125,31 @@ def main(argv: list[str] | None = None) -> int:
             return 4
     if not args.book:
         return 0
+    if args.tops:
+        tickets = []
+        for size in [int(x) for x in args.tops.split(",") if x.strip().isdigit()]:
+            group = chosen[:size]
+            if not group:
+                continue
+            prod = chance = 1.0
+            for row in group:
+                prod *= float(row["odds"])
+                chance *= float(row.get("modelP") or 0)
+            result = book_share(config, [
+                {"eventId": r["eventId"], "marketId": r["marketId"], "specifier": r["specifier"], "outcomeId": r["outcomeId"], "odds": r["odds"]}
+                for r in group
+            ])
+            code = ((result.get("data") or {}).get("shareCode") or result.get("shareCode"))
+            tickets.append({
+                "ticket": f"BEST {size}",
+                "shareCode": code if str(result.get("bizCode")) == "10000" and code else None,
+                "bizCode": result.get("bizCode"),
+                "n": len(group),
+                "combined": round(prod, 2),
+                "allWin": f"{chance:.4%}",
+            })
+        print(json.dumps(tickets, indent=1))
+        return 0 if all(t["shareCode"] for t in tickets) else 5
     n = max(1, int(args.split))
     if n > 1:
         # Certainty: the surest half first, the rest second. Market: round-robin
