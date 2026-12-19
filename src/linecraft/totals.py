@@ -783,6 +783,11 @@ def best_per_game(
             continue
         lh = (float(home["gfa"]) + float(away["gaa"])) / 2
         la = (float(away["gfa"]) + float(home["gaa"])) / 2
+        # Draw risk: a draw kills winner and team-goals picks, so measure it
+        # once and let the rules below protect against it.
+        draw_rate10 = sum(1 for g in home["games"] + away["games"] if int(g["gf"]) == int(g["ga"])) / max(
+            1, len(home["games"]) + len(away["games"])
+        )
         if strengths and str(row.get("eventId")) in strengths:
             from linecraft.rating import adjust_lambdas
 
@@ -866,13 +871,18 @@ def best_per_game(
                         if side != "Over" or line not in (1.5, 2.5):
                             continue
                         target = lh if mid == "19" else la
+                        # A draw-prone match (30%+ draws in the last ten) is
+                        # exactly where a 1-1 kills team-goals: refuse it and
+                        # let the DC or total take over.
+                        if draw_rate10 >= 0.30:
+                            continue
                         # Per-line evidence: Over 1.5 needs 2+ goals, Over 2.5
                         # needs 3+. A high scorer keeps a high observed rate at
                         # the higher line, so it gets the appropriate Over.
                         team_games = home["games"] if mid == "19" else away["games"]
                         needed = int(math.floor(line)) + 1
                         observed = sum(1 for g in team_games if int(g["gf"]) >= needed) / max(1, len(team_games))
-                        if observed < 0.5:
+                        if observed < 0.6:
                             continue
                         p = min(sum(_poisson(target, k) for k in range(needed, 30)), observed + 0.10, 0.90)
                         label = f"{side} {line:g}"
