@@ -33,9 +33,53 @@ def ssl_context() -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+def _via() -> str:
+    """How to reach Sporty: auto (direct, then r.jina.ai), direct, or jina."""
+    value = os.environ.get("SPORTY_VIA", "auto").strip().lower()
+    return value if value in {"auto", "direct", "jina"} else "auto"
+
+
+def _get_jina(url: str, timeout: int = 90) -> Any:
+    """Fetch a GET feed through r.jina.ai when this IP is geo-blocked.
+
+    Jina returns the upstream body as text; Sporty answers JSON, so parse it.
+    Only GET feeds go through here -- booking is a POST and is never proxied.
+    """
+    last: Exception | None = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            "https://r.jina.ai/" + url,
+            headers={"User-Agent": UA, "Accept": "text/plain", "x-respond-with": "text"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
+                text = resp.read().decode("utf-8", "replace")
+            try:
+                return json.loads(text)
+            except json.JSONDecodeError as exc:
+                raise FeedError(f"jina returned non-JSON for {url}") from exc
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(4.0 * (attempt + 1))
+                continue
+            raise FeedError(f"jina HTTP {exc.code} for {url}") from exc
+        except urllib.error.URLError as exc:
+            last = exc
+            if attempt < 2:
+                time.sleep(3.0 * (attempt + 1))
+                continue
+            raise FeedError(f"jina network error for {url}: {exc.reason}") from exc
+    raise FeedError(f"jina failed for {url}: {last}")
+
+
 def _get(url: str, timeout: int = 40) -> Any:
     if not url:
         raise FeedError("feed URL is empty")
+    via = _via()
+    if via == "jina":
+        return _get_jina(url, timeout)
     origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com").rstrip("/")
     region = (os.environ.get("SPORTY_REGION", "ng").strip().lower() or "ng")
     last: Exception | None = None
@@ -64,6 +108,13 @@ def _get(url: str, timeout: int = 40) -> Any:
         except urllib.error.URLError as exc:
             last = exc
             time.sleep(2.0 * (attempt + 1))
+    if via == "auto":
+        # Direct access is blocked from this IP; the public reader still sees
+        # the same public GET feed. If Jina fails too, report the direct error.
+        try:
+            return _get_jina(url, timeout)
+        except FeedError:
+            pass
     raise FeedError(f"network error for {url}: {getattr(last, 'reason', last)}")
 
 

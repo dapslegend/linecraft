@@ -107,6 +107,49 @@ class BookTests(unittest.TestCase):
         self.assertEqual(urls["share"], "https://example.test/api/ke/orders/share")
         self.assertEqual(urls["upcoming"], "https://example.test/api/ke/factsCenter/pcUpcomingEvents")
 
+    def test_get_falls_back_to_reader_when_direct_is_forbidden(self) -> None:
+        from linecraft import feeds
+
+        class Resp:
+            def __init__(self, body):
+                self.body = body
+
+            def read(self):
+                return self.body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        calls = []
+
+        def fake_urlopen(req, timeout=None, context=None):
+            calls.append(req.full_url)
+            if req.full_url.startswith("https://r.jina.ai/"):
+                return Resp(b'{"bizCode": 10000, "data": [1]}')
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+        with patch.dict(os.environ, {"SPORTY_VIA": "auto"}, clear=False), patch(
+            "linecraft.feeds.urllib.request.urlopen", side_effect=fake_urlopen
+        ), patch("linecraft.feeds.time.sleep"):
+            payload = feeds._get("https://example.test/api/ng/factsCenter/sportList")
+        self.assertEqual(payload["bizCode"], 10000)
+        self.assertTrue(calls[-1].startswith("https://r.jina.ai/https://example.test/"))
+
+    def test_get_direct_mode_never_uses_the_reader(self) -> None:
+        from linecraft import feeds
+
+        def fake_urlopen(req, timeout=None, context=None):
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+        with patch.dict(os.environ, {"SPORTY_VIA": "direct"}, clear=False), patch(
+            "linecraft.feeds.urllib.request.urlopen", side_effect=fake_urlopen
+        ), patch("linecraft.feeds.time.sleep"):
+            with self.assertRaises(feeds.FeedError):
+                feeds._get("https://example.test/api/ng/factsCenter/sportList")
+
     def test_unknown_provider_is_refused(self) -> None:
         with self.assertRaises(Exception):
             pull_games({"provider": "stake-now", "sports": []})
