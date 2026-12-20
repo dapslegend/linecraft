@@ -5258,6 +5258,630 @@
    "state": "LOST"
   },
   {
+   "code": "H14AU5",
+   "algo": "reconstructed",
+   "date": "2026-12-20",
+   "legs": [
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Coventry City",
+     "Chelsea",
+     "18",
+     "Over",
+     1.5,
+     1.16
+    ],
+    [
+     "Sporting",
+     "Estoril Praia",
+     "18",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "Rio Ave FC",
+     "Benfica",
+     "20",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Cardiff City",
+     "Millwall FC",
+     "18",
+     "Over",
+     1.5,
+     1.14
+    ],
+    [
+     "Luton",
+     "Bromley FC",
+     "18",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "Standard Liege",
+     "Union Gilloise",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "Cheltenham Town",
+     "Port Vale",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Mantova 1911",
+     "Calcio Padova",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "US Avellino",
+     "Juve Stabia",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "US Catanzaro",
+     "Empoli",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Queens Park Rangers",
+     "Bristol City",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Rotherham United",
+     "Rochdale AFC",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Olympiacos",
+     "AEK Athens",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Leicester",
+     "AFC Wimbledon",
+     "18",
+     "Over",
+     1.5,
+     1.13
+    ],
+    [
+     "Charlton Athletic",
+     "Southampton",
+     "18",
+     "Over",
+     1.5,
+     1.22
+    ],
+    [
+     "Shrewsbury Town",
+     "Swindon Town",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Virtus Entella",
+     "Benevento Calcio",
+     "18",
+     "Over",
+     1.5,
+     1.36
+    ],
+    [
+     "Fleetwood Town",
+     "Crewe Alexandra",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Burton Albion",
+     "Sheffield Wednesday",
+     "18",
+     "Over",
+     1.5,
+     1.22
+    ],
+    [
+     "Gent",
+     "Royal Antwerp FC",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Trabzonspor",
+     "Kocaelispor",
+     "18",
+     "Over",
+     1.5,
+     1.22
+    ],
+    [
+     "Santa Clara Azores",
+     "Estrela Amadora",
+     "18",
+     "Over",
+     1.5,
+     1.33
+    ],
+    [
+     "RAAL La Louviere",
+     "KV Waasland-Beveren",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "RC Celta Fortuna",
+     "Club Deportivo Eldense",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Barnet FC",
+     "Colchester United",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "Cesena FC",
+     "SC Pisa",
+     "18",
+     "Over",
+     1.5,
+     1.24
+    ],
+    [
+     "Huddersfield",
+     "Blackpool FC",
+     "19",
+     "Over",
+     1.5,
+     1.37
+    ],
+    [
+     "Preston North End",
+     "Derby County",
+     "18",
+     "Over",
+     1.5,
+     1.29
+    ],
+    [
+     "Macarthur FC",
+     "Central Coast Mariners",
+     "10",
+     "Home or Draw",
+     null,
+     1.24
+    ],
+    [
+     "Lincoln City",
+     "West Bromwich Albion",
+     "10",
+     "Draw or Away",
+     null,
+     1.26
+    ],
+    [
+     "Notts County",
+     "Cambridge United",
+     "10",
+     "Home or Draw",
+     null,
+     1.3
+    ],
+    [
+     "Peterborough United",
+     "Wycombe Wanderers",
+     "10",
+     "Draw or Away",
+     null,
+     1.46
+    ]
+   ],
+   "reconstructed": true,
+   "tally": {
+    "pending": 33
+   },
+   "state": "OPEN"
+  },
+  {
+   "code": "X3M612",
+   "algo": "reconstructed",
+   "date": "2026-12-20",
+   "legs": [
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Coventry City",
+     "Chelsea",
+     "18",
+     "Over",
+     1.5,
+     1.16
+    ],
+    [
+     "Sporting",
+     "Estoril Praia",
+     "18",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "Cheltenham Town",
+     "Port Vale",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Virtus Entella",
+     "Benevento Calcio",
+     "18",
+     "Over",
+     1.5,
+     1.36
+    ],
+    [
+     "Virtus Entella",
+     "Benevento Calcio",
+     "18",
+     "Over",
+     1.5,
+     1.36
+    ]
+   ],
+   "reconstructed": true,
+   "tally": {
+    "pending": 42
+   },
+   "state": "OPEN"
+  },
+  {
    "code": "Y5AJL9",
    "algo": "reconstructed",
    "date": "2026-12-20",
