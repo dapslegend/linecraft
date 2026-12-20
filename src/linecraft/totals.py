@@ -937,6 +937,11 @@ def best_per_game(
                     form_hits = sum(1 for g in home["games"] + away["games"] if hit(int(g["total"])))
                     form_rate = form_hits / (len(home["games"]) + len(away["games"]))
                     h2h_rate = (sum(1 for t in h2h_totals if hit(t)) / len(h2h_totals)) if h2h_totals else 0.0
+                    # Backtest: Under 2.5 is only positive at an 80%+ ten-game
+                    # under rate; booked legs that cleared only the blended
+                    # floor hit 57.5% (23/40). Enforce the observed rate.
+                    if side == "Under" and form_rate < 0.80:
+                        continue
                 else:
                     form_rate = h2h_rate = 0.0
                 # Blend the model with the normalized market price. A leg the
