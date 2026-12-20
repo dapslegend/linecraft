@@ -5256,6 +5256,362 @@
     "win": 2
    },
    "state": "LOST"
+  },
+  {
+   "code": "ZJ7HYT",
+   "algo": "reconstructed",
+   "date": "2026-12-20",
+   "legs": [
+    [
+     "Feyenoord",
+     "FC Twente Enschede",
+     "18",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "RC Deportivo de A Coruna",
+     "Real Madrid",
+     "18",
+     "Over",
+     1.5,
+     1.1
+    ],
+    [
+     "Arsenal",
+     "Man Utd",
+     "18",
+     "Over",
+     1.5,
+     1.14
+    ],
+    [
+     "Besiktas Istanbul",
+     "Caykur Rizespor",
+     "18",
+     "Over",
+     1.5,
+     1.13
+    ],
+    [
+     "Panathinaikos",
+     "POT Iraklis",
+     "18",
+     "Over",
+     1.5,
+     1.14
+    ],
+    [
+     "PSV Eindhoven",
+     "PEC Zwolle",
+     "19",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "St. Truidense VV",
+     "KV Kortrijk",
+     "18",
+     "Over",
+     1.5,
+     1.15
+    ],
+    [
+     "Rio Ave FC",
+     "Benfica",
+     "20",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "FC Famalicao",
+     "Porto",
+     "18",
+     "Over",
+     1.5,
+     1.28
+    ],
+    [
+     "Palermo FC",
+     "Virtus Entella",
+     "18",
+     "Over",
+     1.5,
+     1.24
+    ],
+    [
+     "Estrela Amadora",
+     "Maritimo Madeira",
+     "18",
+     "Over",
+     1.5,
+     1.36
+    ],
+    [
+     "Genclerbirligi SK",
+     "Corum FK",
+     "18",
+     "Over",
+     1.5,
+     1.33
+    ],
+    [
+     "Trabzonspor",
+     "Kocaelispor",
+     "18",
+     "Over",
+     1.5,
+     1.21
+    ],
+    [
+     "Genoa",
+     "Udinese",
+     "18",
+     "Over",
+     1.5,
+     1.39
+    ],
+    [
+     "Nottingham Forest",
+     "Everton",
+     "18",
+     "Over",
+     1.5,
+     1.34
+    ],
+    [
+     "Brighton",
+     "Ipswich Town",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Darmstadt",
+     "Greuther Furth",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Aris Thessaloniki",
+     "AEK Athens",
+     "18",
+     "Over",
+     1.5,
+     1.35
+    ],
+    [
+     "RC Celta Fortuna",
+     "Club Deportivo Eldense",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Getafe",
+     "Levante",
+     "18",
+     "Over",
+     1.5,
+     1.35
+    ],
+    [
+     "Torino",
+     "Cagliari",
+     "18",
+     "Over",
+     1.5,
+     1.35
+    ],
+    [
+     "Tenerife CD",
+     "Real Oviedo",
+     "18",
+     "Over",
+     1.5,
+     1.42
+    ],
+    [
+     "Richards Bay FC",
+     "Siwelele FC",
+     "18",
+     "Over",
+     1.5,
+     1.42
+    ],
+    [
+     "Go Ahead Eagles",
+     "Ajax",
+     "10",
+     "Draw or Away",
+     null,
+     1.17
+    ],
+    [
+     "Stellenbosch FC",
+     "Mamelodi Sundowns",
+     "10",
+     "Draw or Away",
+     null,
+     1.15
+    ],
+    [
+     "Macarthur FC",
+     "Central Coast Mariners",
+     "10",
+     "Home or Draw",
+     null,
+     1.22
+    ],
+    [
+     "Rayo Vallecano",
+     "Malaga CF",
+     "10",
+     "Home or Away",
+     null,
+     1.21
+    ],
+    [
+     "Freiburg",
+     "Stuttgart",
+     "19",
+     "Over",
+     1.5,
+     1.79
+    ],
+    [
+     "NEC Nijmegen",
+     "ADO Den Haag",
+     "10",
+     "Home or Draw",
+     null,
+     1.16
+    ],
+    [
+     "Union Berlin",
+     "Hoffenheim",
+     "10",
+     "Home or Away",
+     null,
+     1.24
+    ],
+    [
+     "US Catanzaro",
+     "SS Arezzo",
+     "10",
+     "Home or Draw",
+     null,
+     1.19
+    ],
+    [
+     "Alaves",
+     "Elche CF",
+     "10",
+     "Home or Draw",
+     null,
+     1.23
+    ],
+    [
+     "Union Gilloise",
+     "Club Brugge",
+     "10",
+     "Home or Away",
+     null,
+     1.27
+    ],
+    [
+     "Samsunspor",
+     "Gaziantep FK",
+     "10",
+     "Home or Away",
+     null,
+     1.29
+    ],
+    [
+     "Lyon",
+     "Nancy-Lorraine",
+     "10",
+     "Home or Away",
+     null,
+     1.15
+    ],
+    [
+     "FC Andorra",
+     "Cadiz",
+     "10",
+     "Home or Away",
+     null,
+     1.23
+    ],
+    [
+     "KVC Westerlo",
+     "Gent",
+     "10",
+     "Home or Away",
+     null,
+     1.3
+    ],
+    [
+     "Standard Liege",
+     "RSC Anderlecht",
+     "10",
+     "Home or Away",
+     null,
+     1.29
+    ],
+    [
+     "Santa Clara Azores",
+     "Vitoria SC Guimaraes",
+     "10",
+     "Home or Draw",
+     null,
+     1.41
+    ],
+    [
+     "Sunderland AFC",
+     "Crystal Palace",
+     "10",
+     "Home or Away",
+     null,
+     1.35
+    ],
+    [
+     "TS Galaxy FC",
+     "Milford FC",
+     "10",
+     "Draw or Away",
+     null,
+     1.48
+    ],
+    [
+     "CD Castellon",
+     "Granada",
+     "19",
+     "Over",
+     1.5,
+     1.51
+    ],
+    [
+     "Fiorentina",
+     "Bologna",
+     "10",
+     "Home or Away",
+     null,
+     1.33
+    ]
+   ],
+   "reconstructed": true,
+   "tally": {
+    "pending": 43
+   },
+   "state": "OPEN"
   }
  ]
 }
