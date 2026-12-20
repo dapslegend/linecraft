@@ -20,7 +20,9 @@ import json
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -84,10 +86,10 @@ def fetch_share(code: str, region: str = "ng", retries: int = 6) -> dict[str, An
             # 403/429/5xx are throttling, not a bad code: wait and retry.
             if exc.code in (403, 429, 500, 502, 503):
                 blocked += 1
-                if blocked >= 3:
+                if blocked >= 3 or attempt + 1 >= min(retries, 4):
                     raise ShareBlocked(
                         "Sporty is refusing requests (HTTP 403/429) — IP throttled. "
-                        "Wait a few minutes and retry; the batch stops here."
+                        "Wait a few minutes, or use --via=jina."
                     ) from exc
                 time.sleep(5.0 * (attempt + 1))
                 continue
@@ -103,6 +105,65 @@ def fetch_share(code: str, region: str = "ng", retries: int = 6) -> dict[str, An
     if blocked:
         raise ShareBlocked(f"{code}: still throttled (HTTP 403/429)") from last
     raise ShareError(f"{code}: network error ({last})")
+
+
+# XML rendered from the JSON body (Jina's text view) collapses one-element
+# arrays into scalars; these keys must always stay lists.
+_LIST_KEYS = {"selections", "markets", "outcomes", "bets", "selectedSystems", "gameScore"}
+
+
+def _xml_to_obj(elem: ET.Element) -> Any:
+    children = list(elem)
+    if not children:
+        return (elem.text or "").strip()
+    grouped: dict[str, list[ET.Element]] = {}
+    for child in children:
+        grouped.setdefault(child.tag, []).append(child)
+    out: dict[str, Any] = {}
+    for tag, items in grouped.items():
+        if len(items) == 1 and tag not in _LIST_KEYS:
+            out[tag] = _xml_to_obj(items[0])
+            continue
+        values = [_xml_to_obj(item) for item in items]
+        # The XML view wraps each array in an element named after the array
+        # (<outcomes><outcomes>...</outcomes>...</outcomes>); unwrap it.
+        if len(values) == 1 and isinstance(values[0], dict) and set(values[0]) == {tag}:
+            nested = values[0][tag]
+            values = nested if isinstance(nested, list) else [nested]
+        out[tag] = values
+    return out
+
+
+def fetch_share_jina(code: str, region: str = "ng") -> dict[str, Any]:
+    """Read a share through r.jina.ai when Sporty blocks this IP directly."""
+    code = code.strip().upper()
+    target = f"{ORIGIN}/api/{region}/orders/share/{code}"
+    url = "https://r.jina.ai/" + target
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": UA, "Accept": "text/plain", "x-respond-with": "text"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=90, context=ssl_context()) as resp:
+            text = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        raise ShareError(f"{code}: jina HTTP {exc.code}") from exc
+    except urllib.error.URLError as exc:
+        raise ShareError(f"{code}: jina network error ({exc.reason})") from exc
+    start = text.find("<BaseRsp>")
+    if start < 0:
+        raise ShareError(f"{code}: jina returned no payload ({text[:80]!r})")
+    end = text.find("</BaseRsp>", start)
+    body = text[start : end + len("</BaseRsp>")] if end > 0 else text[start:]
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError as exc:
+        raise ShareError(f"{code}: jina payload unreadable ({exc})") from exc
+    payload = _xml_to_obj(root)
+    if str(payload.get("bizCode")) != "10000":
+        raise ShareError(f"{code}: {payload.get('message') or payload.get('innerMsg')}")
+    return payload
 
 
 def _market_for(selection: dict[str, Any], outcome: dict[str, Any]) -> dict[str, Any] | None:
@@ -163,6 +224,11 @@ def parse_share(payload: dict[str, Any]) -> dict[str, Any]:
             hg, ag = (int(x) for x in str(score).split(":"))
         except (TypeError, ValueError):
             hg = ag = None
+        raw_win = (pick or {}).get("isWinning")
+        try:
+            is_winning = int(str(raw_win))
+        except (TypeError, ValueError):
+            is_winning = None
         leg = {
             "eventId": event_id,
             "home": outcome.get("homeTeamName") or "",
@@ -178,7 +244,7 @@ def parse_share(payload: dict[str, Any]) -> dict[str, Any]:
             "kickoffMs": int(outcome.get("estimateStartTime") or 0),
             "match_status": outcome.get("matchStatus") or "",
             "score": [hg, ag] if hg is not None and ag is not None else None,
-            "is_winning": (pick or {}).get("isWinning"),
+            "is_winning": is_winning,
             "booking_status": outcome.get("bookingStatus") or "",
         }
         leg["verdict"] = _verdict(leg)
@@ -255,15 +321,26 @@ def write_ledger(tickets: list[dict[str, Any]]) -> None:
         for leg in ticket["legs"]:
             sel, line = leg_short(leg["selection"], leg["line"])
             legs.append([leg["home"], leg["away"], leg["marketId"], sel, line, leg["odds"]])
-        created = int(ticket.get("createTime") or 0) / 1000
-        day = datetime.fromtimestamp(created, tz=timezone.utc).date().isoformat() if created else None
+        created = ticket.get("createTime")
+        day = None
+        if isinstance(created, (int, float)) or (isinstance(created, str) and created.isdigit()):
+            created = int(created)
+            if created > 0:
+                stamp = created / 1000 if created > 10_000_000_000 else created
+                day = datetime.fromtimestamp(stamp, tz=timezone.utc).date().isoformat()
+        elif isinstance(created, str) and len(created) >= 10 and created[:4].isdigit():
+            day = created[:10]
         entry = by_code.get(code) or {}
         entry.setdefault("code", code)
         if not entry.get("algo"):
             entry["algo"] = "reconstructed"
         if not entry.get("date") and day:
             entry["date"] = day
-        entry["legs"] = legs
+        # Sporty returns placeholder odds (e.g. 17.0) for settled legs, so an
+        # existing ledger's booked odds are kept; only legs we never stored
+        # are filled in from the read-back.
+        if not entry.get("legs"):
+            entry["legs"] = legs
         entry["reconstructed"] = True
         entry["tally"] = ticket.get("tally")
         entry["state"] = ticket.get("state")
@@ -285,26 +362,43 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
 
+    via = "auto"
+    for arg in argv:
+        if arg.startswith("--via="):
+            via = arg.split("=", 1)[1]
+
+    def load(code: str) -> dict[str, Any]:
+        if via == "jina":
+            return fetch_share_jina(code)
+        try:
+            return fetch_share(code, retries=1 if via == "auto" else 4)
+        except ShareError as exc:
+            if via == "direct":
+                raise
+            # Direct IP is throttled or blocked: fall back to the reader.
+            print(f"{code}: direct failed ({exc}); trying r.jina.ai", file=sys.stderr)
+            return fetch_share_jina(code)
+
     out = []
-    throttle_failed = False
     for code in dict.fromkeys(codes):
         try:
-            ticket = summarise(parse_share(fetch_share(code)))
-        except ShareBlocked as exc:
-            print(f"{code}: {exc}")
-            throttle_failed = True
-            break
+            ticket = summarise(parse_share(load(code)))
         except ShareError as exc:
             print(f"{code}: {exc}")
             continue
         out.append(ticket)
         if not as_json:
             print_ticket(ticket)
-        time.sleep(2.0)
+        time.sleep(2.5)
 
     if do_import and out:
         write_ledger(out)
         print(f"imported {len(out)} tickets into {LEDGER.name}")
+    for arg in argv:
+        if arg.startswith("--save="):
+            path = Path(arg.split("=", 1)[1])
+            path.write_text(json.dumps(out, indent=1), encoding="utf-8")
+            print(f"saved {len(out)} tickets to {path}")
     if as_json:
         print(json.dumps(out, indent=1))
     if out:

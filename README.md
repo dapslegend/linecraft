@@ -50,7 +50,7 @@ PYTHONPATH=src python3 scripts/share_lookup.py --ledger          # every code in
 PYTHONPATH=src python3 scripts/share_lookup.py <code> --import   # write legs/verdicts back to tickets.json
 ```
 
-Read-only: it never books or stakes. Sporty answers bursts with HTTP 403, so the tool backs off and retries. Share codes stay readable for about 10 days after the last match starts.
+Read-only: it never books or stakes. Sporty answers bursts with HTTP 403, so the tool backs off and retries; when the IP is blocked it falls back to `r.jina.ai` (`--via=jina` to force it, `--via=direct` to disable). Share codes stay readable for about 10 days after the last match starts. The settlement flag (`isWinning`) and score are authoritative; the odds returned for already-settled legs are placeholders, so the ledger keeps the odds recorded at booking. `scripts/vps_share_audit.py` runs the same lookup from a remote box (credentials from `VPS_HOST`/`VPS_USER`/`VPS_PASS`, helper staged under `/tmp/`).
 
 ## Over/under goals from ESPN form
 

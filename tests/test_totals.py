@@ -239,6 +239,14 @@ class Dna3Tests(unittest.TestCase):
         self.assertEqual(spec, "away_team15")
         self.assertEqual(rule, "safe-oneway-away")
 
+    def test_away_oneway_needs_eighty_percent(self) -> None:
+        # Booked-leg history: away Over 1.5 hit only 54.5% (18/33) against
+        # 75.8% for home, so a 70% away one-way no longer qualifies.
+        home = self._stats([(1, 2), (0, 2), (1, 2), (1, 1), (1, 2), (0, 2), (1, 2), (1, 2), (1, 1), (0, 2)])
+        away = self._stats([(2, 1), (2, 0), (2, 1), (2, 0), (2, 1), (1, 1), (1, 2), (2, 1), (2, 1), (0, 1)])
+        spec, _rule = totals.dna3_decide(home, away)
+        self.assertNotEqual(spec, "away_team15")
+
     def test_dc_covers_the_more_unbeaten_side(self) -> None:
         # Backtest: 1X at 70%+ is +1.4% ROI, X2 at 70%+ is +0.5%. With both
         # sides strong, the DC covers whichever is more unbeaten.

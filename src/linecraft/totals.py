@@ -742,7 +742,7 @@ def disciplined_picks(
 def best_per_game(
     fixtures: list[dict[str, Any]],
     board: list[dict[str, Any]],
-    lines: tuple[float, ...] = (2.5, 3.5, 4.5),
+    lines: tuple[float, ...] = (1.5, 2.5, 3.5, 4.5),
     rank_by: str = "score",
     min_p: float = 0.0,
     strengths: dict[str, tuple[float, float]] | None = None,
@@ -870,9 +870,13 @@ def best_per_game(
                     if not side:
                         continue
                     if mid == TOTALS_MARKET:
+                        # Ledger evidence across 24 booked tickets: total
+                        # Over 3.5 hit 40% (12/30) and Over 4.5 0/1, while
+                        # Over 2.5 is -EV in the backtest. Only Over 1.5 and
+                        # Under 2.5 survive.
                         if side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01:
                             continue
-                        if side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01:
+                        if side == "Over" and abs(line - 1.5) > 0.01:
                             continue
                         target = lam
                     else:
@@ -890,7 +894,16 @@ def best_per_game(
                         team_games = home["games"] if mid == "19" else away["games"]
                         needed = int(math.floor(line)) + 1
                         observed = sum(1 for g in team_games if int(g["gf"]) >= needed) / max(1, len(team_games))
-                        if observed < 0.6:
+                        # Ledger: home team Over 1.5 hit 75.8% (47/62) and
+                        # home Over 2.5 63.6% (7/11), but away Over 1.5 only
+                        # 54.5% (18/33) and away Over 2.5 0/7. Away goals need
+                        # a much stronger record and never take the 2.5 line.
+                        if mid == "20":
+                            if line != 1.5:
+                                continue
+                            if observed < 0.8:
+                                continue
+                        elif observed < 0.6:
                             continue
                         p = min(sum(_poisson(target, k) for k in range(needed, 30)), observed + 0.10, 0.90)
                         label = f"{side} {line:g}"
@@ -1558,7 +1571,9 @@ def dna2_decide(
         return "under25", "safe-lockdown"
 
     home_oneway = h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
-    away_oneway = a10["scored2"] >= 0.7 and h10["conc2"] >= 0.6
+    # Booked-leg history: away team Over 1.5 hit only 54.5% (18/33) against
+    # 75.8% for home, so an away one-way needs an 80%+ record on both sides.
+    away_oneway = a10["scored2"] >= 0.8 and h10["conc2"] >= 0.8
     if home_oneway or away_oneway:
         if home_oneway and away_oneway:
             pick = "home_team15" if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else "away_team15"
@@ -1825,7 +1840,9 @@ def dna3_decide(
         return "under25", "safe-lockdown"
 
     home_oneway = h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
-    away_oneway = a10["scored2"] >= 0.7 and h10["conc2"] >= 0.6
+    # Booked-leg history: away team Over 1.5 hit only 54.5% (18/33) against
+    # 75.8% for home, so an away one-way needs an 80%+ record on both sides.
+    away_oneway = a10["scored2"] >= 0.8 and h10["conc2"] >= 0.8
     if home_oneway or away_oneway:
         if home_oneway and away_oneway:
             pick = "home_team15" if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else "away_team15"
