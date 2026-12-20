@@ -10,6 +10,7 @@ import argparse
 import json
 import sys
 
+from linecraft import totals
 from linecraft.book import BookError, assert_share_only, book_share
 from linecraft.config import load_config
 from linecraft.feeds import FeedError, pull_games
@@ -48,6 +49,10 @@ def match_keep(keep: dict, fixture: dict) -> dict | None:
         line = _line(spec)
         if want_line is not None and line is not None and abs(line - want_line) > 0.01:
             continue
+        # Global policy: no 1st-half market 68, Under only 2.5, total Over
+        # only 1.5, team goals Over 1.5 only.
+        if not totals.selection_allowed(mid, want, line if line is not None else want_line):
+            continue
         for outcome in market.get("outcomes") or []:
             if not isinstance(outcome, dict):
                 continue
@@ -60,6 +65,8 @@ def match_keep(keep: dict, fixture: dict) -> dict | None:
                 odds = float(outcome.get("odds"))
             except (TypeError, ValueError):
                 continue
+            if odds < totals.MIN_ODDS:
+                continue
             return {
                 "eventId": fixture.get("eventId"),
                 "marketId": mid,
@@ -68,12 +75,24 @@ def match_keep(keep: dict, fixture: dict) -> dict | None:
                 "odds": f"{odds:.2f}",
             }
     if keep.get("eventId") and keep.get("outcomeId") and keep.get("marketId") and keep.get("odds"):
+        try:
+            raw_odds = float(keep["odds"])
+        except (TypeError, ValueError):
+            return None
+        if raw_odds < totals.MIN_ODDS:
+            return None
+        raw_line = want_line
+        if raw_line is None:
+            found = __import__("re").search(r"(\d+\.5)", str(keep.get("selection") or ""))
+            raw_line = float(found.group(1)) if found else None
+        if not totals.selection_allowed(str(keep["marketId"]), want, raw_line):
+            return None
         return {
             "eventId": keep["eventId"],
             "marketId": str(keep["marketId"]),
             "specifier": str(keep.get("specifier") or ""),
             "outcomeId": str(keep["outcomeId"]),
-            "odds": f"{float(keep['odds']):.2f}",
+            "odds": f"{raw_odds:.2f}",
         }
     return None
 

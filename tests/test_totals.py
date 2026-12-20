@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from linecraft import totals
 
@@ -23,11 +24,13 @@ class TotalsTests(unittest.TestCase):
         self.assertEqual(totals.decide(low, low, 2.5), "Under 2.5")
         self.assertIsNone(totals.decide(low, mid, 2.5))
 
-    def test_over_needs_both_teams_strong(self) -> None:
+    def test_over_only_at_one_point_five(self) -> None:
         strong = stats(5, 2.0, 1.0, 4, 1)
         one_side = stats(5, 0.8, 1.0, 1, 4)
-        self.assertEqual(totals.decide(strong, strong, 2.5), "Over 2.5")
-        self.assertIsNone(totals.decide(strong, one_side, 2.5))
+        self.assertEqual(totals.decide(strong, strong, 1.5), "Over 1.5")
+        self.assertIsNone(totals.decide(strong, one_side, 1.5))
+        # Total Over 2.5 is banned even when both sides look strong.
+        self.assertIsNone(totals.decide(strong, strong, 2.5))
 
     def test_thin_data_is_skipped(self) -> None:
         strong = stats(5, 2.0, 1.0, 4, 1)
@@ -41,7 +44,7 @@ class TotalsTests(unittest.TestCase):
     def test_grid_attachment_needs_both_names_and_line(self) -> None:
         keep = {
             "eventId": "401",
-            "selection": "Over 2.5",
+            "selection": "Under 2.5",
             "specifier": "total=2.5",
             "espnHome": "Manchester City",
             "espnAway": "Chelsea",
@@ -66,9 +69,30 @@ class TotalsTests(unittest.TestCase):
         ready = totals.attach_grid([keep], board)
         self.assertEqual(len(ready), 1)
         self.assertEqual(ready[0]["eventId"], "sr:match:9")
-        self.assertEqual(ready[0]["outcomeId"], "12")
-        self.assertEqual(ready[0]["odds"], "2.05")
+        self.assertEqual(ready[0]["outcomeId"], "13")
+        self.assertEqual(ready[0]["odds"], "1.79")
         self.assertEqual(ready[0]["marketId"], "18")
+
+    def test_grid_attachment_rejects_banned_over_2_5_and_short_price(self) -> None:
+        board = [{
+            "eventId": "sr:match:9",
+            "sport": "Football",
+            "home": "Manchester City",
+            "away": "Chelsea",
+            "markets": [{
+                "id": "18",
+                "specifier": "total=2.5",
+                "outcomes": [
+                    {"id": "12", "desc": "Over 2.5", "odds": "2.05"},
+                    {"id": "13", "desc": "Under 2.5", "odds": "1.79"},
+                ],
+            }],
+        }]
+        over = {
+            "eventId": "401", "selection": "Over 2.5", "specifier": "total=2.5",
+            "espnHome": "Manchester City", "espnAway": "Chelsea",
+        }
+        self.assertEqual(totals.attach_grid([over], board), [])
 
     def test_unmatched_keep_is_dropped(self) -> None:
         keep = {
@@ -109,13 +133,14 @@ class EdgeTests(unittest.TestCase):
         self.assertEqual(totals.edge_decide(low, low), "Under 2.5")
         self.assertIsNone(totals.edge_decide(low, high))
 
-    def test_high_scoring_picks_highest_supported_line(self) -> None:
+    def test_high_scoring_over_is_capped_at_one_point_five(self) -> None:
         high = self._side(2.5, 2.2, 1.8, {2.5: 5, 3.5: 4, 4.5: 3, 5.5: 2})
-        self.assertEqual(totals.edge_decide(high, high), "Over 5.5")
+        self.assertEqual(totals.edge_decide(high, high), "Over 1.5")
 
-    def test_no_lazy_over_2_5_fallback(self) -> None:
+    def test_no_over_2_5_or_higher_line(self) -> None:
         mid = self._side(2.5, 1.8, 1.4, {2.5: 4, 3.5: 1})
-        self.assertIsNone(totals.edge_decide(mid, mid))
+        self.assertEqual(totals.edge_decide(mid, mid), "Over 1.5")
+        self.assertNotIn("2.5", totals.edge_decide(mid, mid) or "")
 
 
 class TargetOddsTests(unittest.TestCase):
@@ -151,28 +176,28 @@ class DnaTests(unittest.TestCase):
         away = self._stats([(0, 0)] * 10)
         spec, rule = totals.dna_decide(home, away)
         self.assertEqual(spec, "under25")
-        self.assertEqual(rule, "lockdown")
+        self.assertEqual(rule, "safe-lockdown")
 
     def test_oneway_away_scoring_is_team_goals(self) -> None:
         home = self._stats([(1, 2), (0, 3), (1, 2), (1, 1), (0, 2)] * 2)
         away = self._stats([(2, 1), (3, 1), (2, 0), (1, 1), (2, 1)] * 2)
         spec, rule = totals.dna_decide(home, away)
         self.assertEqual(spec, "away_team15")
-        self.assertEqual(rule, "oneway-away")
+        self.assertEqual(rule, "safe-oneway-away")
 
     def test_draw_heavy_pair_takes_dc_with_draw(self) -> None:
         home = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
         away = self._stats([(1, 2), (1, 1), (1, 1), (1, 0), (1, 2), (1, 1), (2, 0), (0, 1), (1, 2), (1, 1)])
         spec, rule = totals.dna_decide(home, away)
         self.assertEqual(spec, "dc_1x")
-        self.assertEqual(rule, "stalemate-dc")
+        self.assertEqual(rule, "safe-stalemate-dc")
 
     def test_decisive_pair_takes_home_or_away(self) -> None:
         home = self._stats([(2, 1), (1, 2)] * 5)
         away = self._stats([(1, 0), (2, 1), (0, 1), (1, 2), (1, 0)] * 2)
         spec, rule = totals.dna_decide(home, away)
         self.assertEqual(spec, "dc_12")
-        self.assertEqual(rule, "decisive-dc")
+        self.assertEqual(rule, "safe-decisive-dc")
 
 
 class Dna2Tests(unittest.TestCase):
@@ -181,7 +206,7 @@ class Dna2Tests(unittest.TestCase):
         n = len(games)
         return {"n": n, "gfa": sum(gf for gf, _ in pairs) / n, "gaa": sum(ga for _, ga in pairs) / n, "games": games}
 
-    def test_safe_lockdown_needs_sixty_percent_under(self) -> None:
+    def test_safe_lockdown_needs_eighty_percent_under(self) -> None:
         home = self._stats([(1, 0)] * 10)
         away = self._stats([(0, 0)] * 10)
         spec, rule = totals.dna2_decide(home, away)
@@ -203,10 +228,12 @@ class Dna2Tests(unittest.TestCase):
         self.assertEqual(spec, "dc_12")
 
     def test_dc_never_fades_seventy_percent_unbeaten_side(self) -> None:
+        # Legacy DNA+ name now delegates to DNA++: away is 9/10 unbeaten vs
+        # home 8/10, so the draw-prone fallback covers the more unbeaten side.
         home = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
         away = self._stats([(1, 0), (1, 1), (2, 1), (0, 0), (1, 1), (2, 0), (1, 1), (0, 1), (1, 0), (0, 0)])
         spec, rule = totals.dna2_decide(home, away)
-        self.assertEqual(spec, "dc_1x")
+        self.assertEqual(spec, "dc_x2")
         self.assertEqual(rule, "safe-stalemate-dc")
 
 
@@ -216,7 +243,7 @@ class Dna3Tests(unittest.TestCase):
         n = len(games)
         return {"n": n, "gfa": sum(gf for gf, _ in pairs) / n, "gaa": sum(ga for _, ga in pairs) / n, "games": games}
 
-    def test_safe_lockdown_needs_sixty_percent_under(self) -> None:
+    def test_safe_lockdown_needs_eighty_percent_under_form(self) -> None:
         home = self._stats([(1, 0)] * 10)
         away = self._stats([(0, 0)] * 10)
         spec, rule = totals.dna3_decide(home, away)
@@ -248,8 +275,11 @@ class Dna3Tests(unittest.TestCase):
         self.assertNotEqual(spec, "away_team15")
 
     def test_dc_covers_the_more_unbeaten_side(self) -> None:
-        # Backtest: 1X at 70%+ is +1.4% ROI, X2 at 70%+ is +0.5%. With both
-        # sides strong, the DC covers whichever is more unbeaten.
+        # Margin-aware backtest (DC price keeps the book's overround): DC is
+        # a fallback only and negative everywhere; in draw-prone games
+        # covering the more unbeaten side is the least-bad bucket (X2 lead
+        # -3.3% vs 1X lead -4.7%). With both sides strong, cover the more
+        # unbeaten one.
         home = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
         away = self._stats([(1, 0), (1, 1), (2, 1), (0, 0), (1, 1), (2, 0), (1, 1), (0, 1), (1, 0), (0, 0)])
         spec, rule = totals.dna3_decide(home, away)
@@ -261,6 +291,230 @@ class Dna3Tests(unittest.TestCase):
         away = self._stats([(2, 1), (1, 1), (1, 1), (0, 1), (2, 1), (1, 1), (0, 2), (1, 0), (2, 1), (1, 1)])
         spec, _rule = totals.dna3_decide(home, away)
         self.assertEqual(spec, "dc_1x")
+
+    def test_draw_prone_oneway_falls_back_to_dc(self) -> None:
+        # Home scored 2+ in every game and away conceded 2+ in 7/10, but 35%
+        # of the combined games are draws: team goals must not be taken.
+        home = self._stats([(2, 2), (2, 1), (3, 0), (2, 0), (2, 2), (2, 1), (2, 0), (2, 2), (2, 1), (2, 0)])
+        away = self._stats([(1, 2), (0, 2), (1, 2), (0, 2), (1, 3), (0, 2), (1, 1), (2, 2), (0, 0), (1, 1)])
+        spec, rule = totals.dna3_decide(home, away)
+        self.assertEqual(spec, "dc_1x")
+        self.assertEqual(rule, "safe-stalemate-dc")
+
+
+class Dna3TicketTests(unittest.TestCase):
+    def _stats(self, pairs):
+        games = [{"gf": gf, "ga": ga, "total": gf + ga, "date": "2026-12-01"} for gf, ga in pairs]
+        n = len(games)
+        return {"n": n, "gfa": sum(gf for gf, _ in pairs) / n, "gaa": sum(ga for _, ga in pairs) / n, "games": games}
+
+    def _row(self, home_pairs, away_pairs):
+        return {
+            "home": "Alpha",
+            "away": "Beta",
+            "home_stats": self._stats(home_pairs),
+            "away_stats": self._stats(away_pairs),
+            "eventId": "401",
+            "leagueCode": "eng.1",
+            "league": "Premier League",
+            "date": "2026-12-20T15:00:00Z",
+        }
+
+    def _board(self, markets):
+        return [{
+            "eventId": "sr:match:1",
+            "sport": "Football",
+            "home": "Alpha",
+            "away": "Beta",
+            "tournament": "Premier League",
+            "markets": markets,
+        }]
+
+    def _draw_prone(self):
+        return (
+            [(2, 2), (2, 1), (3, 0), (2, 0), (2, 2), (2, 1), (2, 0), (2, 2), (2, 1), (2, 0)],
+            [(1, 2), (0, 2), (1, 2), (0, 2), (1, 3), (0, 2), (1, 1), (2, 2), (0, 0), (1, 1)],
+        )
+
+    def test_leg_below_min_odds_is_not_taken(self) -> None:
+        home, away = self._draw_prone()
+        row = self._row(home, away)
+        board = self._board([{
+            "id": "10",
+            "specifier": "",
+            "outcomes": [{"id": "11", "desc": "Home or Draw", "odds": "1.05"}],
+        }])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.dna3_ticket([], board)
+        self.assertEqual(keeps, [])
+        self.assertEqual(ready, [])
+
+    def test_low_dc_swap_never_uses_over_2_5_and_blends_market_probability(self) -> None:
+        home, away = self._draw_prone()
+        row = self._row(home, away)
+        board = self._board([
+            {
+                "id": "10",
+                "specifier": "",
+                "outcomes": [
+                    {"id": "11", "desc": "Home or Draw", "odds": "1.12"},
+                    {"id": "12", "desc": "Draw or Away", "odds": "6.00"},
+                    {"id": "13", "desc": "Home or Away", "odds": "5.50"},
+                ],
+            },
+            {
+                "id": "18",
+                "specifier": "total=2.5",
+                "outcomes": [{"id": "99", "desc": "Over 2.5", "odds": "2.00"}],
+            },
+        ])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.dna3_ticket([], board)
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["marketId"], "10")
+        self.assertEqual(ready[0]["selection"], "Home or Draw")
+        # Raw observed confidence is 1.0; de-vigged market probability is
+        # (1/1.12)/(1/1.12+1/6+1/5.5)=0.719, so blended modelP is ~0.810.
+        self.assertLess(ready[0]["modelP"], 0.90)
+        self.assertAlmostEqual(ready[0]["modelP"], 0.8097, places=3)
+
+    def test_weak_dc_below_seventy_percent_observed_is_dropped(self) -> None:
+        # Both sides are only 6/10 unbeaten with 30% draws; the min-p gate
+        # used to allow a 50% DC. Observed support must clear 70%.
+        home = [(1, 1)] * 4 + [(1, 0)] * 2 + [(0, 1)] * 4
+        away = [(1, 1)] * 2 + [(2, 0)] * 4 + [(1, 2)] * 4
+        row = self._row(home, away)
+        spec, rule = totals.dna3_decide(row["home_stats"], row["away_stats"])
+        self.assertEqual((spec, rule), ("dc_1x", "safe-stalemate-dc"))
+        board = self._board([{
+            "id": "10",
+            "specifier": "",
+            "outcomes": [
+                {"id": "11", "desc": "Home or Draw", "odds": "1.40"},
+                {"id": "12", "desc": "Draw or Away", "odds": "2.50"},
+                {"id": "13", "desc": "Home or Away", "odds": "2.00"},
+            ],
+        }])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.dna3_ticket([], board)
+        self.assertEqual(keeps, [])
+        self.assertEqual(ready, [])
+
+    def test_team_goals_cover_odds_filter_falls_back_to_dc(self) -> None:
+        # Home scored 2+ in 7/10 and away conceded 2+ in 6/10, so the tree
+        # asks for home Over 1.5. The opponent's DC cover is 2.80 (>2.60):
+        # that is a hopeless underdog spot, so fall back to the DC.
+        home = [(2, 0)] * 7 + [(1, 1)] * 3
+        away = [(0, 2)] * 6 + [(2, 1)] * 4
+        row = self._row(home, away)
+        spec, rule = totals.dna3_decide(row["home_stats"], row["away_stats"])
+        self.assertEqual((spec, rule), ("home_team15", "safe-oneway-home"))
+        board = self._board([
+            {
+                "id": "19",
+                "specifier": "total=1.5",
+                "outcomes": [{"id": "21", "desc": "Over 1.5", "odds": "1.80"}],
+            },
+            {
+                "id": "10",
+                "specifier": "",
+                "outcomes": [
+                    {"id": "11", "desc": "Home or Draw", "odds": "2.80"},
+                    {"id": "12", "desc": "Draw or Away", "odds": "2.10"},
+                    {"id": "13", "desc": "Home or Away", "odds": "2.20"},
+                ],
+            },
+        ])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.dna3_ticket([], board)
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["marketId"], "10")
+        self.assertEqual(ready[0]["selection"], "Home or Draw")
+        self.assertEqual(ready[0]["rule"], "fallback-dc")
+
+
+class BestPerGameTests(unittest.TestCase):
+    def _stats(self, pairs):
+        games = [{"gf": gf, "ga": ga, "total": gf + ga, "date": "2026-12-01"} for gf, ga in pairs]
+        n = len(games)
+        return {
+            "n": n,
+            "gfa": sum(gf for gf, _ in pairs) / n,
+            "gaa": sum(ga for _, ga in pairs) / n,
+            "tpg": 2.0,
+            "games": games,
+        }
+
+    def _row(self, home_pairs, away_pairs):
+        return {
+            "home": "Alpha",
+            "away": "Beta",
+            "home_stats": self._stats(home_pairs),
+            "away_stats": self._stats(away_pairs),
+            "eventId": "401",
+            "leagueCode": "eng.1",
+            "league": "Premier League",
+            "date": "2026-12-20T15:00:00Z",
+        }
+
+    def _board(self, outcomes):
+        return [{
+            "eventId": "sr:match:1",
+            "sport": "Football",
+            "home": "Alpha",
+            "away": "Beta",
+            "tournament": "Premier League",
+            "markets": [{"id": "18", "specifier": "total=1.5", "outcomes": outcomes}],
+        }]
+
+    def test_total_over_1_5_needs_eighty_percent_form_support(self) -> None:
+        row = self._row([(2, 1)] * 10, [(1, 1)] * 10)
+        board = self._board([
+            {"id": "7", "desc": "Over 1.5", "odds": "1.30"},
+            {"id": "8", "desc": "Under 1.5", "odds": "3.50"},
+        ])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["selection"], "Over 1.5")
+        self.assertEqual(ready[0]["specifier"], "total=1.5")
+        # Fact text must report the five-game averages actually used for goals.
+        self.assertIn("Alpha 2.0 for/1.0 against", ready[0]["fact"])
+        self.assertIn("Beta 1.0 for/1.0 against", ready[0]["fact"])
+
+        low = self._row([(0, 0)] * 10, [(0, 0)] * 10)
+        with patch("linecraft.espn.research_fixtures", return_value=[low]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(ready, [])
+
+    def test_draw_or_away_only_when_draw_prone_and_away_is_more_unbeaten(self) -> None:
+        base = [{
+            "id": "10",
+            "specifier": "",
+            "outcomes": [
+                {"id": "11", "desc": "Home or Draw", "odds": "1.50"},
+                {"id": "12", "desc": "Draw or Away", "odds": "2.00"},
+            ],
+        }]
+        board = [{
+            "eventId": "sr:match:1",
+            "sport": "Football",
+            "home": "Alpha",
+            "away": "Beta",
+            "markets": base,
+        }]
+        # Away unbeaten 10/10 but only 20% combined draws -> X2 loses money
+        # overall in the corrected backtest, so skip it.
+        away_wins = self._row([(0, 1)] * 6 + [(1, 0)] * 4, [(2, 0)] * 6 + [(1, 1)] * 4)
+        with patch("linecraft.espn.research_fixtures", return_value=[away_wins]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(ready, [])
+
+        draw_prone = self._row([(1, 1)] * 4 + [(0, 1)] * 6, [(2, 0)] * 6 + [(1, 1)] * 4)
+        with patch("linecraft.espn.research_fixtures", return_value=[draw_prone]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["selection"], "Draw or Away")
 
 
 class RatingTests(unittest.TestCase):

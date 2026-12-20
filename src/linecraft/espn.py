@@ -144,7 +144,10 @@ def _completed(comp: dict[str, Any]) -> bool:
     if status.get("completed") is True:
         return True
     name = str(status.get("name") or "").upper()
-    return name in {"STATUS_FULL_TIME", "STATUS_FINAL", "STATUS_END_PERIOD"}
+    # Soccer cup ties that finish in extra time or on penalties are complete;
+    # STATUS_END_PERIOD is not a soccer final state and must not leak partial
+    # scores into form.
+    return name in {"STATUS_FULL_TIME", "STATUS_FINAL", "STATUS_FINAL_PEN", "STATUS_FINAL_AET"}
 
 
 def _days(day: str, span: int) -> list[str]:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from typing import Any
@@ -35,7 +36,8 @@ def assert_share_only(config: dict[str, Any]) -> None:
 def share_sporty(selections: list[dict[str, Any]]) -> dict[str, Any]:
     """Post a Sporty share. Odds must be strings. No stake field is sent."""
     url = sporty_urls()["share"]
-    origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com")
+    origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com").rstrip("/")
+    region = (os.environ.get("SPORTY_REGION", "ng").strip().lower() or "ng")
     body = {
         "selections": [
             {
@@ -59,19 +61,29 @@ def share_sporty(selections: list[dict[str, Any]]) -> dict[str, Any]:
             "User-Agent": UA,
             "Accept": "application/json",
             "Content-Type": "application/json",
+            "Current-Country": region.upper(),
             "Origin": origin,
-            "Referer": origin + "/ng/",
+            "Referer": f"{origin}/{region}/",
         },
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=40, context=ssl_context()) as resp:
-            payload = json.loads(resp.read().decode())
-    except urllib.error.HTTPError as exc:
-        raise BookError(f"HTTP {exc.code}") from exc
-    except urllib.error.URLError as exc:
-        raise BookError(f"network error: {exc.reason}") from exc
-    return payload
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=40, context=ssl_context()) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as exc:
+            last = exc
+            # 403/429 are throttling responses: the share was rejected before
+            # creation, so retrying is safe. Do not retry 5xx/network errors
+            # because the POST may already have created a share code.
+            if exc.code in (403, 429) and attempt < 2:
+                time.sleep(3.0 * (attempt + 1))
+                continue
+            raise BookError(f"HTTP {exc.code}") from exc
+        except urllib.error.URLError as exc:
+            raise BookError(f"network error: {exc.reason}") from exc
+    raise BookError(f"HTTP error: {last}")
 
 
 def book_share(config: dict[str, Any], selections: list[dict[str, Any]]) -> dict[str, Any]:

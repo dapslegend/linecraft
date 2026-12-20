@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--objective", choices=["greedy", "prob_opt"], default="greedy", help="greedy = surest legs first; prob_opt = max win probability per unit of odds")
     parser.add_argument("--split", type=int, default=1, help="book the chosen legs as N separate tickets")
     parser.add_argument("--split-by", choices=["certainty", "market"], default="certainty", help="certainty = SURE vs NOT SO SURE halves; market = round-robin by market type")
-    parser.add_argument("--force", help="Override a game's pick, comma list of Team=Selection (e.g. 'Aston Villa=Over 3.5')")
+    parser.add_argument("--force", help="Override a game's pick, comma list of Team=Selection (e.g. 'Aston Villa=Under 2.5'); the global line policy still applies")
     parser.add_argument("--top", type=int, default=0, help="Keep only the n best-ranked legs after selection")
     parser.add_argument("--tops", default="", help="Book several sizes from the same ranked pool, e.g. 25,15")
     parser.add_argument("--book", action="store_true")
@@ -162,9 +162,17 @@ def main(argv: list[str] | None = None) -> int:
                 buckets[order.setdefault(key, len(order) % n)].append(row)
             labels = [f"MIX {i + 1}" for i in range(n)]
         else:
+            # Split as evenly as possible: with two tickets the top half by
+            # certainty is SURE and the rest NOT SO SURE; with n tickets no
+            # bucket is dropped just because len(legs) is not divisible by n.
             ordered = sorted(chosen, key=lambda r: float(r.get("modelP") or 0), reverse=True)
-            size = max(1, -(-len(ordered) // n))
-            buckets = [ordered[i * size:(i + 1) * size] for i in range(n)]
+            base, extra = divmod(len(ordered), n)
+            buckets = []
+            start = 0
+            for i in range(n):
+                size = base + (1 if i < extra else 0)
+                buckets.append(ordered[start:start + size])
+                start += size
             labels = ["SURE", "NOT SO SURE"] + [f"LESS SURE {i}" for i in range(3, n + 1)]
         tickets = []
         for i, group in enumerate(buckets):

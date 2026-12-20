@@ -36,8 +36,8 @@ def ssl_context() -> ssl.SSLContext:
 def _get(url: str, timeout: int = 40) -> Any:
     if not url:
         raise FeedError("feed URL is empty")
-    origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com")
-    region = os.environ.get("SPORTY_REGION", "ng")
+    origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com").rstrip("/")
+    region = (os.environ.get("SPORTY_REGION", "ng").strip().lower() or "ng")
     last: Exception | None = None
     for attempt in range(3):
         req = urllib.request.Request(
@@ -69,13 +69,14 @@ def _get(url: str, timeout: int = 40) -> Any:
 
 def sporty_urls() -> dict[str, str]:
     origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com").rstrip("/")
+    region = (os.environ.get("SPORTY_REGION", "ng").strip().lower() or "ng")
     return {
         "upcoming": os.environ.get(
-            "SPORTY_UPCOMING_URL", origin + "/api/ng/factsCenter/pcUpcomingEvents"
+            "SPORTY_UPCOMING_URL", f"{origin}/api/{region}/factsCenter/pcUpcomingEvents"
         ),
-        "event": os.environ.get("SPORTY_EVENT_URL", origin + "/api/ng/factsCenter/event"),
-        "sports": os.environ.get("SPORTY_SPORTS_URL", origin + "/api/ng/factsCenter/sportList"),
-        "share": os.environ.get("SPORTY_SHARE_URL", origin + "/api/ng/orders/share"),
+        "event": os.environ.get("SPORTY_EVENT_URL", f"{origin}/api/{region}/factsCenter/event"),
+        "sports": os.environ.get("SPORTY_SPORTS_URL", f"{origin}/api/{region}/factsCenter/sportList"),
+        "share": os.environ.get("SPORTY_SHARE_URL", f"{origin}/api/{region}/orders/share"),
     }
 
 

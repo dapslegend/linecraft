@@ -17,6 +17,7 @@ Read-only. It never books, stakes, or posts anything.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -29,10 +30,15 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from linecraft.feeds import UA, ssl_context  # noqa: E402
+from linecraft.totals import _norm  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 LEDGER = HERE / "tickets.json"
-ORIGIN = "https://www.sportybet.com"
+ORIGIN = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com").rstrip("/")
+
+
+def _region(region: str | None = None) -> str:
+    return (region or os.environ.get("SPORTY_REGION") or "ng").strip().lower() or "ng"
 
 # Markets we book, so the read-back can name the pick in plain words.
 MARKET_NAMES = {
@@ -53,12 +59,13 @@ class ShareBlocked(ShareError):
     """Sporty is throttling this IP. Stop the batch; do not hammer."""
 
 
-def fetch_share(code: str, region: str = "ng", retries: int = 6) -> dict[str, Any]:
+def fetch_share(code: str, region: str | None = None, retries: int = 6) -> dict[str, Any]:
     """Read one booked share code. Returns the raw payload.
 
     Sporty answers bursts with HTTP 403, so back off progressively.
     """
     code = code.strip().upper()
+    region = _region(region)
     if not code:
         raise ShareError("empty share code")
     url = f"{ORIGIN}/api/{region}/orders/share/{code}"
@@ -134,23 +141,38 @@ def _xml_to_obj(elem: ET.Element) -> Any:
     return out
 
 
-def fetch_share_jina(code: str, region: str = "ng") -> dict[str, Any]:
+def fetch_share_jina(code: str, region: str | None = None) -> dict[str, Any]:
     """Read a share through r.jina.ai when Sporty blocks this IP directly."""
     code = code.strip().upper()
+    region = _region(region)
     target = f"{ORIGIN}/api/{region}/orders/share/{code}"
     url = "https://r.jina.ai/" + target
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": UA, "Accept": "text/plain", "x-respond-with": "text"},
-        method="GET",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=90, context=ssl_context()) as resp:
-            text = resp.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as exc:
-        raise ShareError(f"{code}: jina HTTP {exc.code}") from exc
-    except urllib.error.URLError as exc:
-        raise ShareError(f"{code}: jina network error ({exc.reason})") from exc
+    text = None
+    last: Exception | None = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": UA, "Accept": "text/plain", "x-respond-with": "text"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90, context=ssl_context()) as resp:
+                text = resp.read().decode("utf-8", "replace")
+            break
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(4.0 * (attempt + 1))
+                continue
+            raise ShareError(f"{code}: jina HTTP {exc.code}") from exc
+        except urllib.error.URLError as exc:
+            last = exc
+            if attempt < 2:
+                time.sleep(4.0 * (attempt + 1))
+                continue
+            raise ShareError(f"{code}: jina network error ({exc.reason})") from exc
+    if text is None:
+        raise ShareError(f"{code}: jina failed ({last})")
     start = text.find("<BaseRsp>")
     if start < 0:
         raise ShareError(f"{code}: jina returned no payload ({text[:80]!r})")
@@ -186,10 +208,16 @@ def _line(specifier: str | None) -> float | None:
     return None
 
 
+def _is_true(value: Any) -> bool:
+    if value is True or value == 1:
+        return True
+    return str(value).strip().lower() in {"1", "1.0", "true", "yes"}
+
+
 def _verdict(leg: dict[str, Any]) -> str:
     """win / loss / void / pending, straight from Sporty's own state."""
     status = str(leg.get("match_status") or "")
-    if leg.get("is_winning") == 1:
+    if _is_true(leg.get("is_winning")):
         return "win"
     if status.lower() in {"ended", "finished", "full time"}:
         return "loss"
@@ -309,18 +337,58 @@ def leg_short(pick: str, line: float | None) -> tuple[str, float | None]:
     return text, None
 
 
+def _leg_key(home: Any, away: Any, market: Any, selection: Any, line: Any) -> tuple[str, str, str, str, float | None]:
+    try:
+        line_value = None if line is None else round(float(line), 2)
+    except (TypeError, ValueError):
+        line_value = None
+    return (
+        _norm(home),
+        _norm(away),
+        str(market).strip(),
+        " ".join(str(selection or "").strip().lower().split()),
+        line_value,
+    )
+
+
 def write_ledger(tickets: list[dict[str, Any]]) -> None:
-    """Upsert reconstructed tickets into tickets.json (keeping prior fields)."""
+    """Upsert read-back tickets into tickets.json.
+
+    The read-back is authoritative for legs, dates and verdicts. Sporty
+    returns placeholder odds (e.g. 17.0) for already-settled legs, so odds
+    recorded in the old ledger are kept when the same leg is still there;
+    otherwise settled legs store no odds rather than a fake price.
+    """
     from datetime import datetime, timezone
 
     ledger = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {"tickets": []}
     by_code = {str(t.get("code")): t for t in ledger.get("tickets") or []}
     for ticket in tickets:
         code = str(ticket["shareCode"])
+        entry = dict(by_code.get(code) or {})
+        # Only tickets booked by the live scripts carry real odds in the old
+        # ledger. Read-back-imported tickets ("reconstructed") hold Sporty's
+        # placeholder prices for settled legs, so never copy those forward.
+        booked_prior = bool(entry) and str(entry.get("algo") or "") not in ("", "reconstructed")
+        prior: dict[tuple[str, str, str, str, float | None], Any] = {}
+        if booked_prior:
+            for old in entry.get("legs") or []:
+                if isinstance(old, (list, tuple)) and len(old) >= 6:
+                    try:
+                        prior[_leg_key(old[0], old[1], old[2], old[3], old[4])] = old[5]
+                    except (TypeError, ValueError):
+                        continue
         legs = []
         for leg in ticket["legs"]:
             sel, line = leg_short(leg["selection"], leg["line"])
-            legs.append([leg["home"], leg["away"], leg["marketId"], sel, line, leg["odds"]])
+            key = _leg_key(leg["home"], leg["away"], leg["marketId"], sel, line)
+            odds = prior.get(key) if key in prior else None
+            if odds is None:
+                if leg.get("verdict") == "pending":
+                    odds = leg.get("odds")
+                elif key not in prior and leg.get("verdict") == "void":
+                    odds = leg.get("odds")
+            legs.append([leg["home"], leg["away"], leg["marketId"], sel, line, odds])
         created = ticket.get("createTime")
         day = None
         if isinstance(created, (int, float)) or (isinstance(created, str) and created.isdigit()):
@@ -330,17 +398,12 @@ def write_ledger(tickets: list[dict[str, Any]]) -> None:
                 day = datetime.fromtimestamp(stamp, tz=timezone.utc).date().isoformat()
         elif isinstance(created, str) and len(created) >= 10 and created[:4].isdigit():
             day = created[:10]
-        entry = by_code.get(code) or {}
         entry.setdefault("code", code)
         if not entry.get("algo"):
             entry["algo"] = "reconstructed"
-        if not entry.get("date") and day:
+        if day:
             entry["date"] = day
-        # Sporty returns placeholder odds (e.g. 17.0) for settled legs, so an
-        # existing ledger's booked odds are kept; only legs we never stored
-        # are filled in from the read-back.
-        if not entry.get("legs"):
-            entry["legs"] = legs
+        entry["legs"] = legs
         entry["reconstructed"] = True
         entry["tally"] = ticket.get("tally")
         entry["state"] = ticket.get("state")

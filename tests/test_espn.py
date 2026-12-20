@@ -99,6 +99,11 @@ class EspnTests(unittest.TestCase):
         self.assertEqual(espn._days("2026-12-12", 1), ["20261212", "20261213"])
         self.assertEqual(espn._days("2026-12-11", 0), ["20261211"])
 
+    def test_completed_accepts_cup_finals_and_rejects_partial_period(self) -> None:
+        self.assertTrue(espn._completed({"status": {"type": {"name": "STATUS_FINAL_PEN"}}}))
+        self.assertTrue(espn._completed({"status": {"type": {"name": "STATUS_FINAL_AET"}}}))
+        self.assertFalse(espn._completed({"status": {"type": {"name": "STATUS_END_PERIOD"}}}))
+
 
 if __name__ == "__main__":
     unittest.main()

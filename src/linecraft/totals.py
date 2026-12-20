@@ -18,24 +18,63 @@ from difflib import SequenceMatcher
 from typing import Any
 
 TOTALS_MARKET = "18"  # Sporty Over/Under
-FIRST_HALF_MARKET = "68"  # Sporty 1st Half Over/Under (not used: never backtested)
 MIN_ODDS = 1.10  # a shorter leg adds risk, not odds
 MIN_GAMES = 4  # do not decide from a tiny sample
 OVER_RATE_MIN = 0.8  # both teams need 4+ of 5 matches over the line
 UNDER_RATE_MIN = 0.6  # both teams need 3+ of 5 matches under the line
 
+# Global market policy from the ledger and backtest: total Under is only ever
+# 2.5, total Over is only ever 1.5 (Over 2.5 loses -5.7% to -8.5% ROI; Over
+# 3.5 and 4.5 are banned), never market 68 (1st-half), and away team Over 2.5
+# is never offered. Every technique must go through total_policy_ok.
+TOTAL_OVER_LINE = 1.5
+TOTAL_UNDER_LINE = 2.5
+BANNED_MARKETS = {"68"}
+
+
+def total_policy_ok(side: str, line: float | None) -> bool:
+    """True only for a total line the evidence still allows."""
+    if line is None:
+        return False
+    text = str(side or "").strip().lower()
+    if text.startswith("over"):
+        return abs(float(line) - TOTAL_OVER_LINE) <= 0.01
+    if text.startswith("under"):
+        return abs(float(line) - TOTAL_UNDER_LINE) <= 0.01
+    return False
+
+
+def selection_allowed(market_id: str, side: str, line: float | None) -> bool:
+    """Final policy gate for one candidate leg before it can be booked."""
+    mid = str(market_id or "")
+    if mid in BANNED_MARKETS:
+        return False
+    text = str(side or "").strip().lower()
+    if text.startswith(("over", "under")):
+        if mid in ("19", "20"):
+            # Team goals: only Over 1.5 is safe without extra evidence; away
+            # Over 2.5 is banned outright (0/7 in the ledger).
+            return text == "over" and line is not None and abs(float(line) - 1.5) <= 0.01
+        # Total goals (or an unlabelled goals pick): Under 2.5 / Over 1.5 only.
+        return total_policy_ok(text, line)
+    if mid == TOTALS_MARKET:
+        return False  # a totals market needs an Over/Under side
+    if mid == "10":
+        return text in ("home", "away", "draw") or " or " in text or "draw" in text
+    return True
+
 # Edge mode: a handful of picks, each with a clear reason. Under is only ever
-# 2.5; a very high-scoring game takes the highest Over line its form supports.
+# 2.5; total Over is only ever 1.5 (Over 2.5/3.5/4.5 are banned).
 EDGE_UNDER_LINE = 2.5
-EDGE_HIGH_LINES = (6.5, 5.5, 4.5, 3.5)  # highest first; no fallback to Over 2.5
+EDGE_HIGH_LINES = (1.5,)  # the only total Over line the evidence allows
 EDGE_MIN_AVG = 3.0  # both teams must average 3+ total goals in their last five
 EDGE_OVER_HITS = 2  # both teams must have 2+ of five matches over the chosen line
 EDGE_UNDER_RATE = 0.8  # both teams need 4+ of five matches under 2.5
 EDGE_UNDER_MAX = 2.2  # both teams average at most 2.2 total goals
-# Target-odds mode relaxes the hit count but keeps the high-line, both-teams gate.
+# Target-odds mode relaxes the hit count but keeps the allowed-line gate.
 TARGET_MIN_AVG = 2.0
 TARGET_HITS = 1
-TARGET_LINES = (5.5, 4.5)
+TARGET_LINES = (1.5,)
 
 NOISE = {"fc", "afc", "cf", "sc", "sfk", "club", "the", "cd", "ss", "as", "ac"}
 ALIASES = {
@@ -100,16 +139,21 @@ def decide(
     away_stats: dict[str, Any],
     line: float = 2.5,
 ) -> str | None:
-    """Return 'Over L', 'Under L', or None. Never both; never on thin data."""
+    """Return 'Under 2.5', 'Over 1.5', or None. Never both; never on thin data.
+
+    Any other total line is refused: Under is only ever 2.5 and total Over is
+    only ever 1.5.
+    """
     if int(home_stats.get("n") or 0) < MIN_GAMES or int(away_stats.get("n") or 0) < MIN_GAMES:
         return None
     home, away = {"stats": home_stats}, {"stats": away_stats}
-    if _low(home, line) and _low(away, line):
-        return f"Under {line}"
-    if _low(home, line) or _low(away, line):
+    if abs(line - TOTAL_UNDER_LINE) <= 0.01:
+        if _low(home, line) and _low(away, line):
+            return "Under 2.5"
         return None
-    if _strong(home, line) and _strong(away, line):
-        return f"Over {line}"
+    if abs(line - TOTAL_OVER_LINE) <= 0.01:
+        if _strong(home, line) and _strong(away, line):
+            return "Over 1.5"
     return None
 
 
@@ -158,9 +202,9 @@ def _over_hits(stats: dict[str, Any], line: float) -> int:
 def edge_decide(home_stats: dict[str, Any], away_stats: dict[str, Any]) -> str | None:
     """Few picks, each with a clear edge.
 
-    Under is only ever 2.5 and only when BOTH teams are sure low. A very
-    high-scoring game takes the highest Over line both teams' form still
-    supports; there is no lazy fallback to Over 2.5.
+    Under is only ever 2.5 and only when BOTH teams are sure low. Total Over
+    is only ever 1.5 when both teams average 3+ total goals and clear 1.5 in
+    their last five; higher total lines are banned.
     """
     if int(home_stats.get("n") or 0) < MIN_GAMES or int(away_stats.get("n") or 0) < MIN_GAMES:
         return None
@@ -234,7 +278,7 @@ def research_edge(
 
 
 def target_decide(home_stats: dict[str, Any], away_stats: dict[str, Any]) -> str | None:
-    """High-line candidates for a target-odds slip. No Over 2.5 fallback."""
+    """Allowed-line candidates for a target-odds slip (total Over 1.5 only)."""
     if int(home_stats.get("n") or 0) < MIN_GAMES or int(away_stats.get("n") or 0) < MIN_GAMES:
         return None
     ht, at = float(home_stats.get("tpg") or 0), float(away_stats.get("tpg") or 0)
@@ -337,26 +381,36 @@ def poisson_picks(
             line = _line(str(market.get("specifier") or ""))
             if line is None or abs(line % 1 - 0.5) > 0.01:
                 continue
+            if abs(line - TOTAL_OVER_LINE) > 0.01 and abs(line - TOTAL_UNDER_LINE) > 0.01:
+                continue
             gate = int(math.floor(line)) + 1
+            implied: dict[int, float] = {}
+            for other in market.get("outcomes") or []:
+                if not isinstance(other, dict):
+                    continue
+                try:
+                    price = float(other.get("odds"))
+                except (TypeError, ValueError):
+                    continue
+                if price > 1.0:
+                    implied[id(other)] = 1.0 / price
+            overround = sum(implied.values()) or 1.0
             for outcome in market.get("outcomes") or []:
                 if not isinstance(outcome, dict):
                     continue
                 desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
                 side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
-                if not side:
-                    continue
-                # The user's rule: Under is only ever 2.5; never a lazy Over 2.5.
-                if side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01:
-                    continue
-                if side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01:
+                if not side or not total_policy_ok(side, line):
                     continue
                 try:
                     odds = float(outcome.get("odds"))
                 except (TypeError, ValueError):
                     continue
-                if odds <= 1.0:
+                if odds < MIN_ODDS:
                     continue
-                p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                raw_p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                market_p = implied.get(id(outcome), 0.0) / overround
+                p = 0.5 * raw_p + 0.5 * market_p
                 edge = p * odds - 1
                 if best is None or edge > best[0]:
                     oid = outcome.get("id") or outcome.get("outcomeId")
@@ -383,6 +437,7 @@ def poisson_picks(
             "espnAway": row["away"],
             "league": row.get("league"),
             "date": row.get("date"),
+            "modelP": round(p, 4),
         }
         ready = {
             "eventId": keep["eventId"],
@@ -396,6 +451,7 @@ def poisson_picks(
             "tournament": grid.get("tournament"),
             "fact": fact[:180],
             "espnEventId": row.get("eventId"),
+            "modelP": keep["modelP"],
         }
         candidates.append((edge, keep, ready))
     candidates.sort(key=lambda triple: triple[0], reverse=True)
@@ -446,21 +502,36 @@ def h2h_extra(
             line = _line(str(market.get("specifier") or ""))
             if line is None or abs(line % 1 - 0.5) > 0.01:
                 continue
+            if abs(line - TOTAL_OVER_LINE) > 0.01 and abs(line - TOTAL_UNDER_LINE) > 0.01:
+                continue
             gate = int(math.floor(line)) + 1
+            implied: dict[int, float] = {}
+            for other in market.get("outcomes") or []:
+                if not isinstance(other, dict):
+                    continue
+                try:
+                    price = float(other.get("odds"))
+                except (TypeError, ValueError):
+                    continue
+                if price > 1.0:
+                    implied[id(other)] = 1.0 / price
+            overround = sum(implied.values()) or 1.0
             for outcome in market.get("outcomes") or []:
                 if not isinstance(outcome, dict):
                     continue
                 desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
                 side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
-                if not side or (side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01) or (side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01):
+                if not side or not total_policy_ok(side, line):
                     continue
                 try:
                     odds = float(outcome.get("odds"))
                 except (TypeError, ValueError):
                     continue
-                if odds <= 1.0:
+                if odds < MIN_ODDS:
                     continue
-                p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                raw_p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                market_p = implied.get(id(outcome), 0.0) / overround
+                p = 0.5 * raw_p + 0.5 * market_p
                 edge = p * odds - 1
                 if best is None or edge > best[0]:
                     oid = outcome.get("id") or outcome.get("outcomeId")
@@ -486,6 +557,7 @@ def h2h_extra(
             "espnAway": row["away"],
             "league": row.get("league"),
             "date": row.get("date"),
+            "modelP": round(p, 4),
         }
         ready = {
             "eventId": keep["eventId"],
@@ -499,6 +571,7 @@ def h2h_extra(
             "tournament": grid.get("tournament"),
             "fact": fact[:180],
             "espnEventId": str(row.get("eventId")),
+            "modelP": keep["modelP"],
         }
         candidates.append((edge, keep, ready))
     if not candidates:
@@ -517,9 +590,9 @@ def h2h_ticket(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Rebuild the whole slip from head-to-head meetings only.
 
-    A line is supported when enough past meetings cleared it (2+ of 5 for an
-    Over, 3+ of 5 for Under 2.5) and the priced Poisson edge is positive.
-    Under is only ever 2.5; Over 2.5 and push lines are never used.
+    A line is supported when enough past meetings cleared it (2+ of 5 for
+    Over 1.5, 3+ of 5 for Under 2.5) and the priced Poisson edge is positive.
+    Under is only ever 2.5; total Over is only ever 1.5 and push lines are never used.
     """
     from linecraft.espn import h2h
 
@@ -548,24 +621,39 @@ def h2h_ticket(
             line = _line(str(market.get("specifier") or ""))
             if line is None or abs(line % 1 - 0.5) > 0.01:
                 continue
+            if abs(line - TOTAL_OVER_LINE) > 0.01 and abs(line - TOTAL_UNDER_LINE) > 0.01:
+                continue
             gate = int(math.floor(line)) + 1
+            implied: dict[int, float] = {}
+            for other in market.get("outcomes") or []:
+                if not isinstance(other, dict):
+                    continue
+                try:
+                    price = float(other.get("odds"))
+                except (TypeError, ValueError):
+                    continue
+                if price > 1.0:
+                    implied[id(other)] = 1.0 / price
+            overround = sum(implied.values()) or 1.0
             for outcome in market.get("outcomes") or []:
                 if not isinstance(outcome, dict):
                     continue
                 desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
                 side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
-                if not side or (side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01) or (side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01):
+                if not side or not total_policy_ok(side, line):
                     continue
                 try:
                     odds = float(outcome.get("odds"))
                 except (TypeError, ValueError):
                     continue
-                if odds <= 1.0:
+                if odds < MIN_ODDS:
                     continue
                 hits = sum(1 for value in totals_list if (value > line if side == "Over" else value < line))
                 if hits < (2 if side == "Over" else 3):
                     continue
-                p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                raw_p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
+                market_p = implied.get(id(outcome), 0.0) / overround
+                p = 0.5 * raw_p + 0.5 * market_p
                 edge = p * odds - 1
                 if edge <= min_edge:
                     continue
@@ -595,6 +683,7 @@ def h2h_ticket(
             "espnAway": row["away"],
             "league": row.get("league"),
             "date": row.get("date"),
+            "modelP": round(p, 4),
         }
         ready = {
             "eventId": keep["eventId"],
@@ -608,6 +697,7 @@ def h2h_ticket(
             "tournament": grid.get("tournament"),
             "fact": fact[:180],
             "espnEventId": str(row.get("eventId")),
+            "modelP": keep["modelP"],
         }
         candidates.append((odds, keep, ready))
     candidates.sort(key=lambda triple: triple[0], reverse=True)
@@ -627,122 +717,21 @@ def disciplined_picks(
     min_hit_rate: float = 0.6,
     max_picks: int = 8,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """New logic: current-season form is primary, H2H only confirms.
+    """Legacy technique name kept for config/CLI compatibility.
 
-    A pick needs a real edge (>= 0.25), a 60%+ hit rate in the last five, and
-    a matching 60%+ rate in recent H2H meetings. Under is only ever 2.5, Over
-    is 3.5 or 4.5, and there is no odds target driving longshots.
+    The old rule took total Over 3.5/4.5, which the ledger and backtest banned.
+    It now routes through the hardened DNA++ ticket (which enforces the
+    allowed lines, MIN_ODDS, blended probability and double-chance gates);
+    min_edge and min_hit_rate remain accepted but no longer loosen anything.
     """
-    from linecraft.espn import h2h, research_fixtures
-
-    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=5)
-    candidates: list[tuple[float, dict[str, Any], dict[str, Any]]] = []
-    for row in researched:
-        home, away = row["home_stats"], row["away_stats"]
-        if int(home.get("n") or 0) < 5 or int(away.get("n") or 0) < 5:
-            continue
-        meetings = h2h(str(row.get("leagueCode") or ""), str(row.get("eventId") or ""), 5)
-        meetings = [g for g in meetings if int(str(g.get("date") or "")[:4] or 0) >= 2023]
-        if len(meetings) < 3:
-            continue
-        h2h_totals = [int(g["total"]) for g in meetings]
-        lam = (float(home["tpg"]) + float(away["tpg"])) / 2
-        grid = None
-        hn, an = _norm(row["home"]), _norm(row["away"])
-        for fixture in board:
-            if str(fixture.get("sport") or "Football").casefold() != "football":
-                continue
-            if min(_similar(hn, _norm(fixture.get("home"))), _similar(an, _norm(fixture.get("away")))) < 0.82:
-                continue
-            grid = fixture
-            break
-        if grid is None:
-            continue
-        best = None
-        for market in grid.get("markets") or []:
-            if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != TOTALS_MARKET:
-                continue
-            line = _line(str(market.get("specifier") or ""))
-            if line not in (2.5, 3.5, 4.5):
-                continue
-            for outcome in market.get("outcomes") or []:
-                if not isinstance(outcome, dict):
-                    continue
-                desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
-                side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
-                if not side:
-                    continue
-                if side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01:
-                    continue
-                if side == "Over" and abs(line - EDGE_UNDER_LINE) <= 0.01:
-                    continue
-                try:
-                    odds = float(outcome.get("odds"))
-                except (TypeError, ValueError):
-                    continue
-                if odds <= 1.0:
-                    continue
-                hit = lambda t: t > line if side == "Over" else t < line
-                form_hits = sum(1 for g in home["games"] + away["games"] if hit(int(g["total"])))
-                form_rate = form_hits / (len(home["games"]) + len(away["games"]))
-                h2h_hits = sum(1 for t in h2h_totals if hit(t))
-                h2h_rate = h2h_hits / len(h2h_totals)
-                if form_rate < min_hit_rate or h2h_rate < min_hit_rate:
-                    continue
-                gate = int(math.floor(line)) + 1
-                p = sum(_poisson(lam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(lam, k) for k in range(0, gate))
-                edge = p * odds - 1
-                if edge < min_edge:
-                    continue
-                oid = outcome.get("id") or outcome.get("outcomeId")
-                if not oid:
-                    continue
-                if best is None or edge > best[0]:
-                    best = (edge, f"{side} {line:g}", str(oid), odds, p, form_rate, h2h_rate, line)
-        if best is None:
-            continue
-        edge, side, oid, odds, p, form_rate, h2h_rate, line = best
-        fact = (
-            f"ESPN last 5: {row['home']} {home['gfa']:.1f} for/{home['gaa']:.1f} against, "
-            f"{row['away']} {away['gfa']:.1f} for/{away['gaa']:.1f} against per game; "
-            f"{form_rate:.0%} of last-10 team matches and {h2h_rate:.0%} of {len(h2h_totals)} recent H2H meetings "
-            f"hit {side} {line:g}. Model p {p:.2f} at {odds:.2f}, edge {edge:+.2f}."
-        )
-        keep = {
-            "eventId": str(grid.get("eventId")),
-            "selection": side,
-            "marketId": TOTALS_MARKET,
-            "outcomeId": oid,
-            "specifier": f"total={line:g}",
-            "odds": f"{odds:.2f}",
-            "fact": fact[:180],
-            "espnHome": row["home"],
-            "espnAway": row["away"],
-            "league": row.get("league"),
-            "date": row.get("date"),
-        }
-        ready = {
-            "eventId": keep["eventId"],
-            "marketId": TOTALS_MARKET,
-            "specifier": keep["specifier"],
-            "outcomeId": oid,
-            "odds": f"{odds:.2f}",
-            "selection": side,
-            "home": grid.get("home"),
-            "away": grid.get("away"),
-            "tournament": grid.get("tournament"),
-            "fact": fact[:180],
-            "espnEventId": str(row.get("eventId")),
-        }
-        candidates.append((edge, keep, ready))
-    candidates.sort(key=lambda triple: triple[0], reverse=True)
-    return [k for _, k, _ in candidates[:max_picks]], [r for _, _, r in candidates[:max_picks]]
+    keeps, ready = dna3_ticket(fixtures, board)
+    return keeps[:max_picks], ready[:max_picks]
 
 
 def best_per_game(
     fixtures: list[dict[str, Any]],
     board: list[dict[str, Any]],
-    lines: tuple[float, ...] = (1.5, 2.5, 3.5, 4.5),
+    lines: tuple[float, ...] = (1.5, 2.5),
     rank_by: str = "score",
     min_p: float = 0.0,
     strengths: dict[str, tuple[float, float]] | None = None,
@@ -754,13 +743,18 @@ def best_per_game(
     likely outcome instead of the best edge score, and drops a game when that
     outcome is below ``min_p``.
 
-    Current-season last-five form sets the expected total. Under is only ever
-    2.5 and Over 2.5 is never used. Recent H2H is a confirmation signal, not a
+    Expected goals use last-five form, while every observed-rate gate (draw
+    rate, team scoring rate, total over/under rate) is measured over the last
+    ten games per team so it matches the backtest sample. Only total Over 1.5
+    and Under 2.5 survive; Over 2.5, 3.5 and 4.5 are banned, and the
+    1st-half market 68 is never considered. Double chances need a 70%+
+    observed unbeaten rate and are a fallback only: the margin-aware backtest
+    is negative at real DC prices. Recent H2H is a confirmation signal, not a
     gate: it breaks ties and is reported, so every game still gets a pick.
     """
     from linecraft.espn import h2h, research_fixtures
 
-    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=5)
+    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=10)
     keeps: list[dict[str, Any]] = []
     ready_rows: list[dict[str, Any]] = []
     for row in researched:
@@ -770,7 +764,13 @@ def best_per_game(
         meetings = h2h(str(row.get("leagueCode") or ""), str(row.get("eventId") or ""), 5)
         meetings = [g for g in meetings if int(str(g.get("date") or "")[:4] or 0) >= 2023]
         h2h_totals = [int(g["total"]) for g in meetings]
-        lam = (float(home["tpg"]) + float(away["tpg"])) / 2
+        # Expected goals stay on recent last-five form; the observed-rate
+        # gates below use the full last-ten sample.
+        h5, a5 = (home.get("games") or [])[:5], (away.get("games") or [])[:5]
+        lam = (
+            sum(int(g["total"]) for g in h5) / len(h5)
+            + sum(int(g["total"]) for g in a5) / len(a5)
+        ) / 2
         grid = None
         hn, an = _norm(row["home"]), _norm(row["away"])
         for fixture in board:
@@ -782,10 +782,17 @@ def best_per_game(
             break
         if grid is None:
             continue
-        lh = (float(home["gfa"]) + float(away["gaa"])) / 2
-        la = (float(away["gfa"]) + float(home["gaa"])) / 2
+        lh = (
+            sum(int(g["gf"]) for g in h5) / len(h5)
+            + sum(int(g["ga"]) for g in a5) / len(a5)
+        ) / 2
+        la = (
+            sum(int(g["gf"]) for g in a5) / len(a5)
+            + sum(int(g["ga"]) for g in h5) / len(h5)
+        ) / 2
         # Draw risk: a draw kills winner and team-goals picks, so measure it
-        # once and let the rules below protect against it.
+        # once over the last ten games per team and let the rules below
+        # protect against it.
         draw_rate10 = sum(1 for g in home["games"] + away["games"] if int(g["gf"]) == int(g["ga"])) / max(
             1, len(home["games"]) + len(away["games"])
         )
@@ -814,8 +821,6 @@ def best_per_game(
             line = _line(str(market.get("specifier") or ""))
             if mid == TOTALS_MARKET and line not in lines:
                 continue
-            if mid == FIRST_HALF_MARKET and line not in (0.5, 1.5):
-                continue
             # De-vig the market's own prices: the model must see what the
             # bookmaker thinks, normalized to sum to one.
             implied: dict[int, float] = {}
@@ -839,41 +844,40 @@ def best_per_game(
                     key = {"home or draw": ph + pd, "home or away": ph + pa, "draw or away": pd + pa}.get(desc)
                     if key is None:
                         continue
-                    # Observed evidence beats the model: a DC needs a 60%+ rate
-                    # in the ten team matches, and the model may not exceed that
-                    # rate by more than ten points (or 0.90 at all).
+                    # Observed evidence beats the model: a DC needs a 70%+ rate
+                    # in the last ten team matches. Margin-aware backtest
+                    # (8,748 matches, team-oriented history, DC price keeps
+                    # the book's overround): every DC rule loses at real
+                    # prices, so this is only a fallback when goals cannot be
+                    # verified. 1X at 70% is -4.5% ROI and X2 -6.8%; X2 is
+                    # restricted to draw-prone games (30%+) where the away
+                    # side is the more unbeaten one (67.2% hit, -3.3%, the
+                    # least-bad DC bucket). The model may not exceed the
+                    # observed rate by more than ten points (0.90).
                     unbeaten_h = sum(1 for g in home["games"] if int(g["gf"]) >= int(g["ga"])) / max(1, len(home["games"]))
                     unbeaten_a = sum(1 for g in away["games"] if int(g["gf"]) >= int(g["ga"])) / max(1, len(away["games"]))
                     draws = sum(1 for g in home["games"] + away["games"] if int(g["gf"]) == int(g["ga"])) / max(
                         1, len(home["games"]) + len(away["games"])
                     )
                     observed = {"home or draw": unbeaten_h, "draw or away": unbeaten_a, "home or away": 1 - draws}[desc]
-                    if observed < 0.60:
+                    if observed < 0.70:
+                        continue
+                    if desc == "draw or away" and (draws < 0.30 or unbeaten_a <= unbeaten_h):
                         continue
                     # Home or Away dies on a draw (Crewe 1-1 Salford), so it
                     # is never taken in a draw-prone match.
                     if desc == "home or away" and draws >= 0.25:
                         continue
                     p = min(key, observed + 0.10, 0.90)
-                    label = desc.title()
-                elif mid == FIRST_HALF_MARKET:
-                    # Low-scoring game with a readable winner: 1st-half Under.
-                    # First halves carry ~45% of match goals (documented prior).
-                    if side != "Under" or lam > 3.0:
-                        continue
-                    if max(ph, pd, pa) < 0.45 and abs(ph - pa) < 0.15:
-                        continue
-                    half = lam * 0.45
-                    p = sum(_poisson(half, k) for k in range(0, int(line) + 1))
-                    label = f"{side} {line:g} (1st half)"
+                    label = {"home or draw": "Home or Draw", "home or away": "Home or Away", "draw or away": "Draw or Away"}[desc]
                 else:
                     if not side:
                         continue
                     if mid == TOTALS_MARKET:
                         # Ledger evidence across 24 booked tickets: total
-                        # Over 3.5 hit 40% (12/30) and Over 4.5 0/1, while
-                        # Over 2.5 is -EV in the backtest. Only Over 1.5 and
-                        # Under 2.5 survive.
+                        # Over 3.5 hit 40% (12/30), Over 4.5 0/1 and Over 2.5
+                        # loses in the backtest. Only Over 1.5 and Under 2.5
+                        # survive.
                         if side == "Under" and abs(line - EDGE_UNDER_LINE) > 0.01:
                             continue
                         if side == "Over" and abs(line - 1.5) > 0.01:
@@ -883,14 +887,15 @@ def best_per_game(
                         if side != "Over" or line not in (1.5, 2.5):
                             continue
                         target = lh if mid == "19" else la
-                        # A draw-prone match (30%+ draws in the last ten) is
-                        # exactly where a 1-1 kills team-goals: refuse it and
-                        # let the DC or total take over.
+                        # A draw-prone match (30%+ draws in the last ten per
+                        # team) is exactly where a 1-1 kills team-goals:
+                        # refuse it and let the DC or total take over.
                         if draw_rate10 >= 0.30:
                             continue
-                        # Per-line evidence: Over 1.5 needs 2+ goals, Over 2.5
-                        # needs 3+. A high scorer keeps a high observed rate at
-                        # the higher line, so it gets the appropriate Over.
+                        # Per-line evidence over the last ten games: Over 1.5
+                        # needs 2+ goals, Over 2.5 needs 3+. A high scorer
+                        # keeps a high observed rate at the higher line, so it
+                        # gets the appropriate Over.
                         team_games = home["games"] if mid == "19" else away["games"]
                         needed = int(math.floor(line)) + 1
                         observed = sum(1 for g in team_games if int(g["gf"]) >= needed) / max(1, len(team_games))
@@ -915,12 +920,15 @@ def best_per_game(
                             # the market prices at 4.00 cannot be reported as
                             # 0.70 and sneak past min_p.
                             ev = blended * odds
-                            cand = (blended, label, str(outcome.get("id") or ""), odds, blended, 0.0, 0.0, ev - 1, line, mid)
+                            team_rank = blended if rank_by == "probability" else ev - 1
+                            cand = (team_rank, label, str(outcome.get("id") or ""), odds, blended, 0.0, 0.0, ev - 1, line, mid)
                             # Rank the lines of this game by expected value so a
                             # high scorer takes the higher Over line it supports.
+                            # cand[0] is the same rank the outer loop compares
+                            # with best[0] (p in probability mode, score here).
                             if cand[2] and (team_pick is None or ev > team_pick[0]):
                                 team_pick = (ev, cand)
-                            if forced and cand[2] and label.lower().startswith(forced.lower()) and (forced_best is None or cand[0] > forced_best[0]):
+                            if forced and cand[2] and label.lower().startswith(forced.lower()) and (forced_best is None or cand[4] > forced_best[4]):
                                 forced_best = cand
                         continue
                     gate = int(math.floor(line)) + 1
@@ -938,9 +946,15 @@ def best_per_game(
                     form_rate = form_hits / (len(home["games"]) + len(away["games"]))
                     h2h_rate = (sum(1 for t in h2h_totals if hit(t)) / len(h2h_totals)) if h2h_totals else 0.0
                     # Backtest: Under 2.5 is only positive at an 80%+ ten-game
-                    # under rate; booked legs that cleared only the blended
-                    # floor hit 57.5% (23/40). Enforce the observed rate.
+                    # under rate over the last ten games per team (+6.1% ROI);
+                    # booked legs that cleared only the blended floor hit 57.5%
+                    # (23/40). Over 1.5 gets the same real-support gate: in the
+                    # 8,309-match replay the 80% form bucket hits 79.6% (needs
+                    # 1.26 to break even) versus 77.1% overall, so a 1-0/0-0
+                    # cannot ride on a high market price alone.
                     if side == "Under" and form_rate < 0.80:
+                        continue
+                    if side == "Over" and form_rate < 0.80:
                         continue
                 else:
                     form_rate = h2h_rate = 0.0
@@ -993,9 +1007,13 @@ def best_per_game(
         if p < min_p:
             continue
         specifier = f"total={line:g}" if chosen_market != "10" else ""
+        h5_gf = sum(int(g["gf"]) for g in h5) / len(h5)
+        h5_ga = sum(int(g["ga"]) for g in h5) / len(h5)
+        a5_gf = sum(int(g["gf"]) for g in a5) / len(a5)
+        a5_ga = sum(int(g["ga"]) for g in a5) / len(a5)
         fact = (
-            f"ESPN last 5: {row['home']} {home['gfa']:.1f} for/{home['gaa']:.1f} against, "
-            f"{row['away']} {away['gfa']:.1f} for/{away['gaa']:.1f} against. "
+            f"ESPN last 5: {row['home']} {h5_gf:.1f} for/{h5_ga:.1f} against, "
+            f"{row['away']} {a5_gf:.1f} for/{a5_ga:.1f} against. "
             f"{form_rate:.0%} form hit, {h2h_rate:.0%} H2H hit ({len(h2h_totals)} recent) for {side}"
             f"{' ' + format(line, 'g') if line is not None else ''}. "
             f"Model p {p:.2f} at {odds:.2f}, edge {edge:+.2f}."
@@ -1059,190 +1077,13 @@ def mixed_ticket(
     board: list[dict[str, Any]],
     goals_min_p: float = 0.60,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """One leg per game: goals first, double chance only to save unsure games.
+    """Legacy goals-first ticket: delegates to the hardened per-game picker.
 
-    Common sense comes before the model: a side averaging 2+ goals against a
-    defence conceding 1.5+ is a goals pick (total or that team's goals), not a
-    1.09 double chance. Goals also win when the DC price is so low it adds
-    risk without payout. Only when neither side's scoring is clear do we fall
-    back to a double chance: Home-or-Draw / Draw-or-Away in draw-heavy games,
-    Home-or-Away when either side can win and a draw is unlikely.
+    This keeps one leg per game and prefers supported goals before double
+    chance, while inheriting the allowed total lines (Over 1.5 / Under 2.5),
+    MIN_ODDS, blended probability, draw-prone team-goal guard and DC gates.
     """
-    from linecraft.espn import h2h, research_fixtures
-
-    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=5)
-    keeps: list[dict[str, Any]] = []
-    ready_rows: list[dict[str, Any]] = []
-    for row in researched:
-        home, away = row["home_stats"], row["away_stats"]
-        if int(home.get("n") or 0) < 4 or int(away.get("n") or 0) < 4:
-            continue
-        grid = None
-        hn, an = _norm(row["home"]), _norm(row["away"])
-        for fixture in board:
-            if str(fixture.get("sport") or "Football").casefold() != "football":
-                continue
-            if min(_similar(hn, _norm(fixture.get("home"))), _similar(an, _norm(fixture.get("away")))) < 0.82:
-                continue
-            grid = fixture
-            break
-        if grid is None:
-            continue
-        meetings = h2h(str(row.get("leagueCode") or ""), str(row.get("eventId") or ""), 5)
-        meetings = [g for g in meetings if int(str(g.get("date") or "")[:4] or 0) >= 2023]
-        lh = (float(home["gfa"]) + float(away["gaa"])) / 2
-        la = (float(away["gfa"]) + float(home["gaa"])) / 2
-        lam = lh + la
-        ph, pd, pa = _score_probabilities(lh, la)
-
-        # Goals first: total goals (18) plus team goals (19 home / 20 away),
-        # so a known scoring side (e.g. Barcelona away) is priced on its own
-        # attack instead of being forced into a low-payout double chance.
-        goals = None
-        for market in grid.get("markets") or []:
-            if not isinstance(market, dict):
-                continue
-            mid = str(market.get("id") or market.get("marketId") or "")
-            if mid not in (TOTALS_MARKET, "19", "20"):
-                continue
-            line = _line(str(market.get("specifier") or ""))
-            if mid == TOTALS_MARKET:
-                if line not in (2.5, 3.5, 4.5):
-                    continue
-                glam, team_label = lam, ""
-            elif mid == "19":
-                if line not in (1.5, 2.5):
-                    continue
-                # Common sense: only back a side that actually scores freely.
-                if float(home["gfa"]) < 1.8:
-                    continue
-                glam, team_label = lh, str(row["home"])
-            else:
-                if line not in (1.5, 2.5):
-                    continue
-                if float(away["gfa"]) < 1.8:
-                    continue
-                glam, team_label = la, str(row["away"])
-            for outcome in market.get("outcomes") or []:
-                if not isinstance(outcome, dict):
-                    continue
-                desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
-                side = "Over" if desc.startswith("over") else "Under" if desc.startswith("under") else ""
-                if not side:
-                    continue
-                if mid == TOTALS_MARKET:
-                    if (side == "Under" and abs(line - 2.5) > 0.01) or (side == "Over" and abs(line - 2.5) <= 0.01):
-                        continue
-                elif side != "Over":
-                    continue
-                try:
-                    odds = float(outcome.get("odds"))
-                except (TypeError, ValueError):
-                    continue
-                gate = int(math.floor(line)) + 1
-                p = sum(_poisson(glam, k) for k in range(gate, 30)) if side == "Over" else sum(_poisson(glam, k) for k in range(0, gate))
-                edge = p * odds - 1
-                if edge <= -0.10:
-                    continue
-                oid = outcome.get("id") or outcome.get("outcomeId")
-                if not oid:
-                    continue
-                label = f"{side} {line:g}" if mid == TOTALS_MARKET else f"{team_label} {side} {line:g} goals"
-                score = p + 0.15 * max(-0.10, min(edge, 0.30))
-                if goals is None or score > goals[7]:
-                    goals = (p, label, str(oid), f"total={line:g}", odds, mid, edge, score)
-        form_draws = sum(1 for g in home["games"] + away["games"] if int(g["gf"]) == int(g["ga"]))
-        h2h_draws = sum(1 for g in meetings if g.get("draw"))
-        draw_rate = (form_draws + h2h_draws) / (len(home["games"]) + len(away["games"]) + len(meetings))
-        home_wins = sum(1 for g in home["games"] if int(g["gf"]) > int(g["ga"]))
-        away_wins = sum(1 for g in away["games"] if int(g["gf"]) > int(g["ga"]))
-        if draw_rate < 0.30:
-            dc_side, dc_p = "Home or Away", ph + pa
-        elif home_wins + (float(home["gfa"]) - float(home["gaa"])) >= away_wins + (float(away["gfa"]) - float(away["gaa"])):
-            dc_side, dc_p = "Home or Draw", ph + pd
-        else:
-            dc_side, dc_p = "Draw or Away", pd + pa
-
-        dc = None
-        for market in grid.get("markets") or []:
-            if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != "10":
-                continue
-            for outcome in market.get("outcomes") or []:
-                if not isinstance(outcome, dict):
-                    continue
-                desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
-                if desc != dc_side.lower():
-                    continue
-                try:
-                    odds = float(outcome.get("odds"))
-                except (TypeError, ValueError):
-                    continue
-                oid = outcome.get("id") or outcome.get("outcomeId")
-                if not oid:
-                    continue
-                dc = (dc_side, str(oid), str(market.get("specifier") or ""), odds)
-                break
-            if dc:
-                break
-
-        dc_odds = dc[3] if dc else 99.0
-        goals_first = bool(goals) and (
-            goals[0] >= 0.60
-            or goals[0] >= goals_min_p
-            or (lam >= 3.4 and goals[0] >= 0.55)
-            or (dc_odds <= 1.20 and goals[0] >= 0.57)
-        )
-        if goals_first:
-            side, oid, spec, odds, market_id = goals[1], goals[2], goals[3], goals[4], goals[5]
-            p, kind = goals[0], "goals"
-            fact = (
-                f"ESPN last 5: {row['home']} {home['gfa']:.1f} for/{home['gaa']:.1f} against, "
-                f"{row['away']} {away['gfa']:.1f} for/{away['gaa']:.1f} against. Expected total {lam:.2f}; "
-                f"goals first p {p:.2f} at {odds:.2f} instead of {dc_side} @ {dc_odds:.2f}."
-            )
-        elif dc:
-            side, oid, spec, odds = dc
-            market_id = "10"
-            p, kind = dc_p, "double chance"
-            fact = (
-                f"ESPN last 5 + recent H2H: draw rate {draw_rate:.0%}, "
-                f"home wins {home_wins}, away wins {away_wins}, model p {p:.2f} for {side}. "
-                f"Goals were not clear, so low-risk double chance saves this unsure game."
-            )
-        else:
-            continue
-        keep = {
-            "eventId": str(grid.get("eventId")),
-            "selection": side,
-            "marketId": market_id,
-            "outcomeId": oid,
-            "specifier": spec,
-            "odds": f"{odds:.2f}",
-            "fact": fact[:180],
-            "espnHome": row["home"],
-            "espnAway": row["away"],
-            "league": row.get("league"),
-            "date": row.get("date"),
-            "modelP": round(p, 4),
-            "kind": kind,
-        }
-        ready_rows.append({
-            "eventId": keep["eventId"],
-            "marketId": market_id,
-            "specifier": spec,
-            "outcomeId": oid,
-            "odds": f"{odds:.2f}",
-            "selection": side,
-            "home": grid.get("home"),
-            "away": grid.get("away"),
-            "tournament": grid.get("tournament"),
-            "fact": fact[:180],
-            "espnEventId": str(row.get("eventId")),
-            "modelP": keep["modelP"],
-            "kind": kind,
-        })
-        keeps.append(keep)
-    return keeps, ready_rows
+    return best_per_game(fixtures, board, rank_by="goals_first", min_p=goals_min_p)
 
 
 def sure_subset(keeps: list[dict[str, Any]], ready: list[dict[str, Any]], n: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1293,64 +1134,123 @@ def dna_decide(
     rest_home: float | None = None,
     rest_away: float | None = None,
 ) -> tuple[str, str]:
-    """Unique DNA decision tree. Returns (pick spec, rule name).
-
-    Last-five streaks decide scoring/lockdown; last-ten rates decide draws
-    and openness; recent H2H and rest days only break the DC side.
-    """
-    hg, ag = (home_stats.get("games") or [])[:10], (away_stats.get("games") or [])[:10]
-    if len(hg) < 4 or len(ag) < 4:
-        return "dc_12", "no-form"
-    h5, a5 = _dna_rates(hg[:5]), _dna_rates(ag[:5])
-    hall, aall = _dna_rates(hg), _dna_rates(ag)
-    both10 = hg + ag
-    draw_all = hall["draw"] * len(hg) + aall["draw"] * len(ag)
-    draw_rate = draw_all / max(1, len(both10))
-    btts_rate = (hall["btts"] * len(hg) + aall["btts"] * len(ag)) / max(1, len(both10))
-    over35_rate = sum(1 for g in both10 if int(g["total"]) > 3.5) / len(both10)
-    avg_total = sum(int(g["total"]) for g in both10) / len(both10)
-    h2h_list = meetings or []
-    h2h_draw = (sum(1 for g in h2h_list if g.get("draw")) / len(h2h_list)) if h2h_list else 0.0
-
-    strength_h = hall["pts"] * 10 + hall["gd"] * 3 + h5["pts"] * 5 + h5["gd"] * 2
-    strength_a = aall["pts"] * 10 + aall["gd"] * 3 + a5["pts"] * 5 + a5["gd"] * 2
-    if rest_home is not None and rest_away is not None:
-        if rest_home - rest_away >= 3:
-            strength_h += 2
-        elif rest_away - rest_home >= 3:
-            strength_a += 2
-    dc_draw = "dc_1x" if strength_h >= strength_a else "dc_x2"
-
-    lockdown = (
-        (h5["cs"] >= 0.4 and a5["cs"] >= 0.4)
-        or (h5["scored_le1"] >= 0.8 and a5["scored_le1"] >= 0.8 and h5["conc_le1"] >= 0.6 and a5["conc_le1"] >= 0.6)
-    )
-    if lockdown:
-        under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / len(both10)
-        return ("under25", "lockdown") if under_rate >= 0.5 else (dc_draw, "lockdown-dc")
-
-    home_oneway = h5["scored2"] >= 0.6 and a5["conc2"] >= 0.6
-    away_oneway = a5["scored2"] >= 0.6 and h5["conc2"] >= 0.6
-    if home_oneway or away_oneway:
-        if home_oneway and away_oneway:
-            return ("home_team15", "oneway-both") if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else ("away_team15", "oneway-both")
-        return ("home_team15", "oneway-home") if home_oneway else ("away_team15", "oneway-away")
-
-    if (btts_rate >= 0.6 and over35_rate >= 0.4) or (avg_total >= 3.2 and over35_rate >= 0.4):
-        return "over35", "open-game"
-
-    if draw_rate >= 0.30 or h2h_draw >= 0.4:
-        return dc_draw, "stalemate-dc"
-    if draw_rate < 0.20:
-        return "dc_12", "decisive-dc"
-    return dc_draw, "balanced-dc"
+    """Legacy DNA name: shares the hardened DNA++ decision tree."""
+    return dna3_decide(home_stats, away_stats, meetings, rest_home, rest_away)
 
 
 def dna_ticket(
     fixtures: list[dict[str, Any]],
     board: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Apply the DNA tree to every game and bind the live Sporty outcome."""
+    """Legacy DNA name: routes through DNA++ so every global rule applies."""
+    return dna3_ticket(fixtures, board)
+
+
+def dna2_decide(
+    home_stats: dict[str, Any],
+    away_stats: dict[str, Any],
+    meetings: list[dict[str, Any]] | None = None,
+    rest_home: float | None = None,
+    rest_away: float | None = None,
+) -> tuple[str, str]:
+    """Legacy DNA+ name: shares the hardened DNA++ decision tree."""
+    return dna3_decide(home_stats, away_stats, meetings, rest_home, rest_away)
+
+
+def dna2_ticket(
+    fixtures: list[dict[str, Any]],
+    board: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Legacy DNA+ name: routes through DNA++ so every global rule applies."""
+    return dna3_ticket(fixtures, board)
+
+
+def dna3_decide(
+    home_stats: dict[str, Any],
+    away_stats: dict[str, Any],
+    meetings: list[dict[str, Any]] | None = None,
+    rest_home: float | None = None,
+    rest_away: float | None = None,
+) -> tuple[str, str]:
+    """DNA++, risk-minimized. Returns (pick spec, rule name).
+
+    Ledger-driven rules: total Over 2.5/3.5/4.5 are banned (Over 2.5 loses
+    in the backtest; Over 3.5 hit 40% and Over 4.5 0/1 in booked legs).
+    Under 2.5 needs an 80%+ ten-game under rate and a lockdown profile.
+    Draw-prone games skip team goals (a 1-1 kills them) and take a double
+    chance covering the draw. Home team Over 1.5 needs 70%+ scored-2+ over
+    ten against 60%+ conceded-2+; away Over 1.5 needs 80%+ on both sides.
+    Double chances need a side unbeaten in 70%+ of its last ten and are a
+    fallback only: at real DC prices the margin-aware backtest is negative,
+    so the ticket layer drops any fallback below that bar.
+    """
+    hg, ag = (home_stats.get("games") or [])[:10], (away_stats.get("games") or [])[:10]
+    if len(hg) < 4 or len(ag) < 4:
+        return "dc_12", "no-form"
+    h5, a5 = _dna_rates(hg[:5]), _dna_rates(ag[:5])
+    h10, a10 = _dna_rates(hg), _dna_rates(ag)
+    both10 = hg + ag
+    n10 = max(1, len(both10))
+    draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / n10
+    under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / n10
+    avg_total = sum(int(g["total"]) for g in both10) / n10
+    h2h_list = meetings or []
+    h2h_draw = (sum(1 for g in h2h_list if g.get("draw")) / len(h2h_list)) if h2h_list else 0.0
+    unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
+    unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
+
+    def _dc_draw() -> str:
+        # Margin-aware backtest (8,748 matches, real 1X2 odds, DC price keeps
+        # the book's overround, history kept for and against each team): DC
+        # loses at real prices, so it is only a fallback when goals cannot be
+        # verified. 1X at 70%+ unbeaten is -4.5% ROI overall; in draw-prone
+        # games covering the more unbeaten side is the least-bad bucket (X2
+        # lead 67.2% hit, -3.3%; 1X lead 76.4% hit, -4.7%). Keep the
+        # highest-hit side with the draw.
+        if unbeaten_h >= 0.70 and unbeaten_h >= unbeaten_a:
+            return "dc_1x"
+        if unbeaten_a >= 0.70:
+            return "dc_x2"
+        return "dc_1x" if unbeaten_h >= unbeaten_a else "dc_x2"
+
+    # Backtest: Under 2.5 is only positive at an 80%+ ten-game under rate
+    # (+6.1%); at 0.65-0.75 it loses 3-7%.
+    lockdown = under_rate >= 0.80 and avg_total <= 2.2 and (
+        (h5["cs"] >= 0.4 and a5["cs"] >= 0.4)
+        or (h5["scored_le1"] >= 0.8 and a5["scored_le1"] >= 0.8 and h5["conc_le1"] >= 0.6 and a5["conc_le1"] >= 0.6)
+    )
+    if lockdown:
+        return "under25", "safe-lockdown"
+
+    # Over 2.5 is deliberately absent: the backtest shows -5.7% to -8.5% ROI at
+    # every hit-rate threshold, so a "likely" Over is still a losing price.
+
+    # Draw-prone games die on a 1-1 for team goals (Utrecht 0-0, Galatasaray
+    # 1-1, Dundee 1-0), so check this before offering any team-goals Over.
+    if draw_rate >= 0.30 or h2h_draw >= 0.4:
+        return _dc_draw(), "safe-stalemate-dc"
+
+    home_oneway = h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
+    # Booked-leg history: away team Over 1.5 hit only 54.5% (18/33) against
+    # 75.8% for home, so an away one-way needs an 80%+ record on both sides.
+    away_oneway = a10["scored2"] >= 0.8 and h10["conc2"] >= 0.8
+    if home_oneway or away_oneway:
+        if home_oneway and away_oneway:
+            pick = "home_team15" if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else "away_team15"
+            return pick, "safe-oneway-both"
+        return ("home_team15", "safe-oneway-home") if home_oneway else ("away_team15", "safe-oneway-away")
+
+    if draw_rate < 0.25:
+        return "dc_12", "safe-decisive-dc"
+    return _dc_draw(), "safe-balanced-dc"
+
+
+def dna3_ticket(
+    fixtures: list[dict[str, Any]],
+    board: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """DNA++ ticket: one risk-minimized leg per game (Under 2.5, team Over
+    1.5, or fade-protected double chance), bound to the live grid."""
     from datetime import datetime, timezone
 
     from linecraft.espn import h2h, research_fixtures
@@ -1383,525 +1283,10 @@ def dna_ticket(
             try:
                 kickoff = datetime.fromisoformat(str(row["date"]).replace("Z", "+00:00"))
                 last = datetime.fromisoformat(str(games[0].get("date") or "").replace("Z", "+00:00"))
-                return (kickoff - last).total_seconds() / 86400
-            except ValueError:
-                return None
-
-        spec, rule = dna_decide(home, away, meetings, _rest(home), _rest(away))
-        hg, ag = (home.get("games") or [])[:10], (away.get("games") or [])[:10]
-        h5, a5 = _dna_rates(hg[:5]), _dna_rates(ag[:5])
-        both10 = hg + ag
-        draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / max(1, len(both10))
-        hall10, aall10 = _dna_rates(hg), _dna_rates(ag)
-        strength_h = hall10["pts"] * 10 + hall10["gd"] * 3 + h5["pts"] * 5 + h5["gd"] * 2
-        strength_a = aall10["pts"] * 10 + aall10["gd"] * 3 + a5["pts"] * 5 + a5["gd"] * 2
-        fallback_dc = "dc_1x" if strength_h >= strength_a else "dc_x2"
-        other_dc = "dc_x2" if fallback_dc == "dc_1x" else "dc_1x"
-        order = [spec]
-        for extra in (fallback_dc, other_dc, "dc_12"):
-            if extra not in order:
-                order.append(extra)
-
-        def _find(want: str) -> tuple[str, str, str, float, str, float] | None:
-            if want == "under25":
-                mid, line, side, label = "18", 2.5, "Under", "Under 2.5"
-            elif want == "over35":
-                mid, line, side, label = "18", 3.5, "Over", "Over 3.5"
-            elif want == "home_team15":
-                mid, line, side, label = "19", 1.5, "Over", f"{row['home']} Over 1.5 goals"
-            elif want == "away_team15":
-                mid, line, side, label = "20", 1.5, "Over", f"{row['away']} Over 1.5 goals"
-            elif want == "dc_1x":
-                mid, line, side, label = "10", None, "Home or Draw", "Home or Draw"
-            elif want == "dc_x2":
-                mid, line, side, label = "10", None, "Draw or Away", "Draw or Away"
-            else:
-                mid, line, side, label = "10", None, "Home or Away", "Home or Away"
-            for market in grid.get("markets") or []:
-                if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != mid:
-                    continue
-                mline = _line(str(market.get("specifier") or ""))
-                if line is not None and (mline is None or abs(mline - line) > 0.01):
-                    continue
-                for outcome in market.get("outcomes") or []:
-                    if not isinstance(outcome, dict):
-                        continue
-                    desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
-                    if mid == "10":
-                        if desc != side.lower():
-                            continue
-                    elif not desc.startswith(side.lower() + " "):
-                        continue
-                    try:
-                        odds = float(outcome.get("odds"))
-                    except (TypeError, ValueError):
-                        continue
-                    oid = outcome.get("id") or outcome.get("outcomeId")
-                    if not oid or odds <= 1.0:
-                        continue
-                    specifier = str(market.get("specifier") or f"total={line:g}" if line is not None else "")
-                    return label, str(oid), specifier, odds, mid, want
-            return None
-
-        def _conf_kind(want: str) -> tuple[float, str]:
-            if want == "under25":
-                return sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10)), "goals"
-            if want == "over35":
-                return sum(1 for g in both10 if int(g["total"]) > 3.5) / max(1, len(both10)), "goals"
-            if want == "home_team15":
-                return h5["scored2"], "goals"
-            if want == "away_team15":
-                return a5["scored2"], "goals"
-            if want == "dc_1x":
-                return sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg)), "double chance"
-            if want == "dc_x2":
-                return sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag)), "double chance"
-            return 1 - draw_rate, "double chance"
-
-        found = None
-        conf = kind = ""
-        first_found = None
-        rule_used = rule
-        for want in order:
-            cand = _find(want)
-            if not cand:
-                continue
-            if first_found is None:
-                first_found = cand
-            c_conf, c_kind = _conf_kind(want)
-            # Sanity rails: never keep a DC its own side fails half the time,
-            # and never keep a 3/5 scoring streak priced like a longshot.
-            if c_kind == "double chance" and c_conf < 0.5:
-                continue
-            if want in ("home_team15", "away_team15") and cand[3] > 2.20 and c_conf < 0.8:
-                continue
-            found, conf, kind = cand, c_conf, c_kind
-            rule_used = rule if want == spec else "fallback-dc"
-            break
-        if found is None:
-            found = first_found
-            if found:
-                conf, kind = _conf_kind(found[5])
-                rule_used = "fallback-dc"
-        if not found:
-            continue
-        label, oid, specifier, odds, market_id, used = found
-        fact = (
-            f"DNA: {row['home']} scored2+ {h5['scored2']:.0%}, conceded2+ {a5['conc2']:.0%}, CS {h5['cs']:.0%}; "
-            f"{row['away']} scored2+ {a5['scored2']:.0%}, conceded2+ {h5['conc2']:.0%}, CS {a5['cs']:.0%}; "
-            f"last-10 draws {draw_rate:.0%}. Rule {rule_used} -> {label}."
-        )
-        keep = {
-            "eventId": str(grid.get("eventId")),
-            "selection": label,
-            "marketId": market_id,
-            "outcomeId": oid,
-            "specifier": specifier,
-            "odds": f"{odds:.2f}",
-            "fact": fact[:180],
-            "espnHome": row["home"],
-            "espnAway": row["away"],
-            "league": row.get("league"),
-            "date": row.get("date"),
-            "modelP": round(conf, 4),
-            "kind": kind,
-            "rule": rule_used,
-        }
-        ready_rows.append({
-            "eventId": keep["eventId"],
-            "marketId": market_id,
-            "specifier": specifier,
-            "outcomeId": oid,
-            "odds": f"{odds:.2f}",
-            "selection": label,
-            "home": grid.get("home"),
-            "away": grid.get("away"),
-            "tournament": grid.get("tournament"),
-            "fact": fact[:180],
-            "espnEventId": str(row.get("eventId")),
-            "modelP": keep["modelP"],
-            "kind": kind,
-            "rule": rule_used,
-        })
-        keeps.append(keep)
-    return keeps, ready_rows
-
-
-def dna2_decide(
-    home_stats: dict[str, Any],
-    away_stats: dict[str, Any],
-    meetings: list[dict[str, Any]] | None = None,
-    rest_home: float | None = None,
-    rest_away: float | None = None,
-) -> tuple[str, str]:
-    """DNA+, risk-minimized. Returns (pick spec, rule name).
-
-    Advances DNA by demanding the *specific selection* proves itself over
-    ten games, not just a five-game streak: Under 2.5 needs a 60%+ ten-game
-    hit rate, a team-goals pick needs 70%+ scored-2+ over ten games against
-    a defence conceding 2+ in 60%+, and Over 3.5 needs 50%+ over ten games
-    at a 3.4+ average total. Double chances use ten-game unbeaten rates and
-    never fade a side unbeaten in 70%+ of its last ten.
-    """
-    hg, ag = (home_stats.get("games") or [])[:10], (away_stats.get("games") or [])[:10]
-    if len(hg) < 4 or len(ag) < 4:
-        return "dc_12", "no-form"
-    h5, a5 = _dna_rates(hg[:5]), _dna_rates(ag[:5])
-    h10, a10 = _dna_rates(hg), _dna_rates(ag)
-    both10 = hg + ag
-    n10 = max(1, len(both10))
-    draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / n10
-    btts_rate = sum(1 for g in both10 if int(g["gf"]) >= 1 and int(g["ga"]) >= 1) / n10
-    under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / n10
-    over35_rate = sum(1 for g in both10 if int(g["total"]) > 3.5) / n10
-    avg_total = sum(int(g["total"]) for g in both10) / n10
-    h2h_list = meetings or []
-    h2h_draw = (sum(1 for g in h2h_list if g.get("draw")) / len(h2h_list)) if h2h_list else 0.0
-    unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
-    unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
-
-    def _dc_draw() -> str:
-        # Stronger ten-game unbeaten side, with fade protection.
-        if unbeaten_a > unbeaten_h:
-            return "dc_1x" if unbeaten_h >= 0.7 else "dc_x2"
-        if unbeaten_h > unbeaten_a:
-            return "dc_x2" if unbeaten_a >= 0.7 else "dc_1x"
-        return "dc_1x"
-
-    lockdown = under_rate >= 0.6 and (
-        (h5["cs"] >= 0.4 and a5["cs"] >= 0.4)
-        or (h5["scored_le1"] >= 0.8 and a5["scored_le1"] >= 0.8 and h5["conc_le1"] >= 0.6 and a5["conc_le1"] >= 0.6)
-    )
-    if lockdown:
-        return "under25", "safe-lockdown"
-
-    home_oneway = h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
-    # Booked-leg history: away team Over 1.5 hit only 54.5% (18/33) against
-    # 75.8% for home, so an away one-way needs an 80%+ record on both sides.
-    away_oneway = a10["scored2"] >= 0.8 and h10["conc2"] >= 0.8
-    if home_oneway or away_oneway:
-        if home_oneway and away_oneway:
-            pick = "home_team15" if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else "away_team15"
-            return pick, "safe-oneway-both"
-        return ("home_team15", "safe-oneway-home") if home_oneway else ("away_team15", "safe-oneway-away")
-
-    if over35_rate >= 0.5 and avg_total >= 3.4 and btts_rate >= 0.5:
-        return "over35", "safe-open"
-
-    if draw_rate >= 0.30 or h2h_draw >= 0.4:
-        return _dc_draw(), "safe-stalemate-dc"
-    if draw_rate < 0.25:
-        return "dc_12", "safe-decisive-dc"
-    return _dc_draw(), "safe-balanced-dc"
-
-
-def dna2_ticket(
-    fixtures: list[dict[str, Any]],
-    board: list[dict[str, Any]],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """DNA+ ticket: one risk-minimized leg per game, bound to the live grid."""
-    from datetime import datetime
-
-    from linecraft.espn import h2h, research_fixtures
-
-    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=10)
-    keeps: list[dict[str, Any]] = []
-    ready_rows: list[dict[str, Any]] = []
-    for row in researched:
-        home, away = row["home_stats"], row["away_stats"]
-        if int(home.get("n") or 0) < 4 or int(away.get("n") or 0) < 4:
-            continue
-        grid = None
-        hn, an = _norm(row["home"]), _norm(row["away"])
-        for fixture in board:
-            if str(fixture.get("sport") or "Football").casefold() != "football":
-                continue
-            if min(_similar(hn, _norm(fixture.get("home"))), _similar(an, _norm(fixture.get("away")))) < 0.82:
-                continue
-            grid = fixture
-            break
-        if grid is None:
-            continue
-        meetings = h2h(str(row.get("leagueCode") or ""), str(row.get("eventId") or ""), 5)
-        meetings = [g for g in meetings if int(str(g.get("date") or "")[:4] or 0) >= 2023]
-
-        def _rest(stats: dict[str, Any]) -> float | None:
-            games = stats.get("games") or []
-            if not games or not row.get("date"):
-                return None
-            try:
-                kickoff = datetime.fromisoformat(str(row["date"]).replace("Z", "+00:00"))
-                last = datetime.fromisoformat(str(games[0].get("date") or "").replace("Z", "+00:00"))
-                return (kickoff - last).total_seconds() / 86400
-            except ValueError:
-                return None
-
-        spec, rule = dna2_decide(home, away, meetings, _rest(home), _rest(away))
-        hg, ag = (home.get("games") or [])[:10], (away.get("games") or [])[:10]
-        h10, a10 = _dna_rates(hg), _dna_rates(ag)
-        both10 = hg + ag
-        draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / max(1, len(both10))
-        unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
-        unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
-        fallback_dc = "dc_x2" if unbeaten_h >= 0.7 and unbeaten_a > unbeaten_h else "dc_1x" if unbeaten_h >= unbeaten_a else "dc_x2"
-        other_dc = "dc_x2" if fallback_dc == "dc_1x" else "dc_1x"
-        order = [spec]
-        for extra in (fallback_dc, other_dc, "dc_12"):
-            if extra not in order:
-                order.append(extra)
-
-        def _find(want: str) -> tuple[str, str, str, float, str, float] | None:
-            if want == "under25":
-                mid, line, side, label = "18", 2.5, "Under", "Under 2.5"
-            elif want == "over35":
-                mid, line, side, label = "18", 3.5, "Over", "Over 3.5"
-            elif want == "home_team15":
-                mid, line, side, label = "19", 1.5, "Over", f"{row['home']} Over 1.5 goals"
-            elif want == "away_team15":
-                mid, line, side, label = "20", 1.5, "Over", f"{row['away']} Over 1.5 goals"
-            elif want == "dc_1x":
-                mid, line, side, label = "10", None, "Home or Draw", "Home or Draw"
-            elif want == "dc_x2":
-                mid, line, side, label = "10", None, "Draw or Away", "Draw or Away"
-            else:
-                mid, line, side, label = "10", None, "Home or Away", "Home or Away"
-            for market in grid.get("markets") or []:
-                if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != mid:
-                    continue
-                mline = _line(str(market.get("specifier") or ""))
-                if line is not None and (mline is None or abs(mline - line) > 0.01):
-                    continue
-                for outcome in market.get("outcomes") or []:
-                    if not isinstance(outcome, dict):
-                        continue
-                    desc = str(outcome.get("desc") or outcome.get("name") or "").strip().lower()
-                    if mid == "10":
-                        if desc != side.lower():
-                            continue
-                    elif not desc.startswith(side.lower() + " "):
-                        continue
-                    try:
-                        odds = float(outcome.get("odds"))
-                    except (TypeError, ValueError):
-                        continue
-                    oid = outcome.get("id") or outcome.get("outcomeId")
-                    if not oid or odds <= 1.0:
-                        continue
-                    specifier = str(market.get("specifier") or "")
-                    if not specifier and line is not None:
-                        specifier = f"total={line:g}"
-                    return label, str(oid), specifier, odds, mid, want
-            return None
-
-        def _conf_kind(want: str) -> tuple[float, str]:
-            if want == "under25":
-                return sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10)), "goals"
-            if want == "over35":
-                return sum(1 for g in both10 if int(g["total"]) > 3.5) / max(1, len(both10)), "goals"
-            if want == "home_team15":
-                return h10["scored2"], "goals"
-            if want == "away_team15":
-                return a10["scored2"], "goals"
-            if want == "dc_1x":
-                return unbeaten_h, "double chance"
-            if want == "dc_x2":
-                return unbeaten_a, "double chance"
-            return 1 - draw_rate, "double chance"
-
-        found = None
-        conf = kind = ""
-        first_found = None
-        rule_used = rule
-        for want in order:
-            cand = _find(want)
-            if not cand:
-                continue
-            if first_found is None:
-                first_found = cand
-            c_conf, c_kind = _conf_kind(want)
-            if c_kind == "double chance" and c_conf < 0.5:
-                continue
-            if want in ("home_team15", "away_team15") and cand[3] > 2.20 and c_conf < 0.8:
-                continue
-            if c_kind == "goals" and cand[3] > 3.0 and c_conf < 0.6:
-                continue
-            found, conf, kind = cand, c_conf, c_kind
-            rule_used = rule if want == spec else "fallback-dc"
-            break
-        if found is None:
-            found = first_found
-            if found:
-                conf, kind = _conf_kind(found[5])
-                rule_used = "fallback-dc"
-        if not found:
-            continue
-        # A sub-1.15 double chance adds risk for almost no payout; swap to a
-        # proven goals leg when one clears 55% over ten games.
-        if kind == "double chance" and found[3] < 1.15:
-            strong_team = "home_team15" if float(home.get("gfa") or 0) >= float(away.get("gfa") or 0) else "away_team15"
-            for alt in ("under25", strong_team, "over35"):
-                cand = _find(alt)
-                if not cand:
-                    continue
-                c_conf, c_kind = _conf_kind(alt)
-                if c_conf >= 0.55:
-                    found, conf, kind = cand, c_conf, c_kind
-                    rule_used = "low-dc-goals-swap"
-                    break
-        label, oid, specifier, odds, market_id, used = found
-        under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10))
-        over35_rate = sum(1 for g in both10 if int(g["total"]) > 3.5) / max(1, len(both10))
-        fact = (
-            f"DNA+: {row['home']} scored2+10 {h10['scored2']:.0%}, conc2+10 {a10['conc2']:.0%}; "
-            f"{row['away']} scored2+10 {a10['scored2']:.0%}, conc2+10 {h10['conc2']:.0%}; "
-            f"under2.5 {under_rate:.0%}, over3.5 {over35_rate:.0%}, draws {draw_rate:.0%}. Rule {rule_used} -> {label}."
-        )
-        keep = {
-            "eventId": str(grid.get("eventId")),
-            "selection": label,
-            "marketId": market_id,
-            "outcomeId": oid,
-            "specifier": specifier,
-            "odds": f"{odds:.2f}",
-            "fact": fact[:180],
-            "espnHome": row["home"],
-            "espnAway": row["away"],
-            "league": row.get("league"),
-            "date": row.get("date"),
-            "modelP": round(float(conf), 4),
-            "kind": kind,
-            "rule": rule_used,
-        }
-        ready_rows.append({
-            "eventId": keep["eventId"],
-            "marketId": market_id,
-            "specifier": specifier,
-            "outcomeId": oid,
-            "odds": f"{odds:.2f}",
-            "selection": label,
-            "home": grid.get("home"),
-            "away": grid.get("away"),
-            "tournament": grid.get("tournament"),
-            "fact": fact[:180],
-            "espnEventId": str(row.get("eventId")),
-            "modelP": keep["modelP"],
-            "kind": kind,
-            "rule": rule_used,
-        })
-        keeps.append(keep)
-    return keeps, ready_rows
-
-
-def dna3_decide(
-    home_stats: dict[str, Any],
-    away_stats: dict[str, Any],
-    meetings: list[dict[str, Any]] | None = None,
-    rest_home: float | None = None,
-    rest_away: float | None = None,
-) -> tuple[str, str]:
-    """DNA++, risk-minimized. Returns (pick spec, rule name).
-
-    Advances DNA+ after review: Over 3.5 is banned (one goal short too often;
-    Roma 2-1 Lazio landed on 3). Open games now take Over 2.5 only with a
-    60%+ ten-game hit rate at a 3.0+ average total. Everything else keeps the
-    DNA+ ten-game proof: lockdown Under 2.5 at 60%+, team goals at 70%+
-    scored-2+ over ten, and fade-protected double chances.
-    """
-    hg, ag = (home_stats.get("games") or [])[:10], (away_stats.get("games") or [])[:10]
-    if len(hg) < 4 or len(ag) < 4:
-        return "dc_12", "no-form"
-    h5, a5 = _dna_rates(hg[:5]), _dna_rates(ag[:5])
-    h10, a10 = _dna_rates(hg), _dna_rates(ag)
-    both10 = hg + ag
-    n10 = max(1, len(both10))
-    draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / n10
-    btts_rate = sum(1 for g in both10 if int(g["gf"]) >= 1 and int(g["ga"]) >= 1) / n10
-    under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / n10
-    over25_rate = sum(1 for g in both10 if int(g["total"]) > 2.5) / n10
-    avg_total = sum(int(g["total"]) for g in both10) / n10
-    h2h_list = meetings or []
-    h2h_draw = (sum(1 for g in h2h_list if g.get("draw")) / len(h2h_list)) if h2h_list else 0.0
-    unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
-    unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
-
-    def _dc_draw() -> str:
-        # Backtest (8,748 matches, real closing odds): 1X at 70%+ unbeaten is
-        # +1.4% ROI, X2 at 70%+ is +0.5%, X2 at 60% is -0.3%. Prefer 1X.
-        if unbeaten_h >= 0.70 and unbeaten_h >= unbeaten_a:
-            return "dc_1x"
-        if unbeaten_a >= 0.70:
-            return "dc_x2"
-        if unbeaten_h >= 0.60:
-            return "dc_1x"
-        return "dc_12"
-
-    # Backtest: Under 2.5 is only positive at an 80%+ ten-game under rate
-    # (+6.1%); at 0.65-0.75 it loses 3-7%.
-    lockdown = under_rate >= 0.80 and avg_total <= 2.2 and (
-        (h5["cs"] >= 0.4 and a5["cs"] >= 0.4)
-        or (h5["scored_le1"] >= 0.8 and a5["scored_le1"] >= 0.8 and h5["conc_le1"] >= 0.6 and a5["conc_le1"] >= 0.6)
-    )
-    if lockdown:
-        return "under25", "safe-lockdown"
-
-    home_oneway = h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
-    # Booked-leg history: away team Over 1.5 hit only 54.5% (18/33) against
-    # 75.8% for home, so an away one-way needs an 80%+ record on both sides.
-    away_oneway = a10["scored2"] >= 0.8 and h10["conc2"] >= 0.8
-    if home_oneway or away_oneway:
-        if home_oneway and away_oneway:
-            pick = "home_team15" if float(home_stats.get("gfa") or 0) >= float(away_stats.get("gfa") or 0) else "away_team15"
-            return pick, "safe-oneway-both"
-        return ("home_team15", "safe-oneway-home") if home_oneway else ("away_team15", "safe-oneway-away")
-
-    # Over 2.5 is deliberately absent: the backtest shows -5.7% to -8.5% ROI at
-    # every hit-rate threshold, so a "likely" Over is still a losing price.
-
-    if draw_rate >= 0.30 or h2h_draw >= 0.4:
-        return _dc_draw(), "safe-stalemate-dc"
-    if draw_rate < 0.25:
-        return "dc_12", "safe-decisive-dc"
-    return _dc_draw(), "safe-balanced-dc"
-
-
-def dna3_ticket(
-    fixtures: list[dict[str, Any]],
-    board: list[dict[str, Any]],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """DNA++ ticket: one risk-minimized leg per game (Over 2.5/Under 2.5,
-    team Over 1.5, or fade-protected double chance), bound to the live grid."""
-    from datetime import datetime
-
-    from linecraft.espn import h2h, research_fixtures
-
-    researched = research_fixtures(fixtures, line=EDGE_UNDER_LINE, last_n=10)
-    keeps: list[dict[str, Any]] = []
-    ready_rows: list[dict[str, Any]] = []
-    for row in researched:
-        home, away = row["home_stats"], row["away_stats"]
-        if int(home.get("n") or 0) < 4 or int(away.get("n") or 0) < 4:
-            continue
-        grid = None
-        hn, an = _norm(row["home"]), _norm(row["away"])
-        for fixture in board:
-            if str(fixture.get("sport") or "Football").casefold() != "football":
-                continue
-            if min(_similar(hn, _norm(fixture.get("home"))), _similar(an, _norm(fixture.get("away")))) < 0.82:
-                continue
-            grid = fixture
-            break
-        if grid is None:
-            continue
-        meetings = h2h(str(row.get("leagueCode") or ""), str(row.get("eventId") or ""), 5)
-        meetings = [g for g in meetings if int(str(g.get("date") or "")[:4] or 0) >= 2023]
-
-        def _rest(stats: dict[str, Any]) -> float | None:
-            games = stats.get("games") or []
-            if not games or not row.get("date"):
-                return None
-            try:
-                kickoff = datetime.fromisoformat(str(row["date"]).replace("Z", "+00:00"))
-                last = datetime.fromisoformat(str(games[0].get("date") or "").replace("Z", "+00:00"))
+                if kickoff.tzinfo is None:
+                    kickoff = kickoff.replace(tzinfo=timezone.utc)
+                if last.tzinfo is None:
+                    last = last.replace(tzinfo=timezone.utc)
                 return (kickoff - last).total_seconds() / 86400
             except ValueError:
                 return None
@@ -1913,6 +1298,10 @@ def dna3_ticket(
         draw_rate = sum(1 for g in both10 if int(g["gf"]) == int(g["ga"])) / max(1, len(both10))
         unbeaten_h = sum(1 for g in hg if int(g["gf"]) >= int(g["ga"])) / max(1, len(hg))
         unbeaten_a = sum(1 for g in ag if int(g["gf"]) >= int(g["ga"])) / max(1, len(ag))
+        h2h_draw = (sum(1 for g in meetings if g.get("draw")) / len(meetings)) if meetings else 0.0
+        draw_guard = draw_rate >= 0.30 or h2h_draw >= 0.4
+        under10 = sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10))
+        avg_total10 = sum(int(g["total"]) for g in both10) / max(1, len(both10))
         fallback_dc = "dc_x2" if unbeaten_h >= 0.7 and unbeaten_a > unbeaten_h else "dc_1x" if unbeaten_h >= unbeaten_a else "dc_x2"
         other_dc = "dc_x2" if fallback_dc == "dc_1x" else "dc_1x"
         order = [spec]
@@ -1920,11 +1309,9 @@ def dna3_ticket(
             if extra not in order:
                 order.append(extra)
 
-        def _find(want: str) -> tuple[str, str, str, float, str, float] | None:
+        def _find(want: str) -> tuple[str, str, str, float, str, str, float] | None:
             if want == "under25":
                 mid, line, side, label = "18", 2.5, "Under", "Under 2.5"
-            elif want == "over25":
-                mid, line, side, label = "18", 2.5, "Over", "Over 2.5"
             elif want == "home_team15":
                 mid, line, side, label = "19", 1.5, "Over", f"{row['home']} Over 1.5 goals"
             elif want == "away_team15":
@@ -1941,6 +1328,17 @@ def dna3_ticket(
                 mline = _line(str(market.get("specifier") or ""))
                 if line is not None and (mline is None or abs(mline - line) > 0.01):
                     continue
+                implied: dict[int, float] = {}
+                for other in market.get("outcomes") or []:
+                    if not isinstance(other, dict):
+                        continue
+                    try:
+                        price = float(other.get("odds"))
+                    except (TypeError, ValueError):
+                        continue
+                    if price > 1.0:
+                        implied[id(other)] = 1.0 / price
+                overround = sum(implied.values()) or 1.0
                 for outcome in market.get("outcomes") or []:
                     if not isinstance(outcome, dict):
                         continue
@@ -1955,19 +1353,20 @@ def dna3_ticket(
                     except (TypeError, ValueError):
                         continue
                     oid = outcome.get("id") or outcome.get("outcomeId")
-                    if not oid or odds <= 1.0:
+                    if not oid or odds < MIN_ODDS:
                         continue
                     specifier = str(market.get("specifier") or "")
                     if not specifier and line is not None:
                         specifier = f"total={line:g}"
-                    return label, str(oid), specifier, odds, mid, want
+                    market_p = implied.get(id(outcome), 0.0) / overround
+                    return label, str(oid), specifier, odds, mid, want, market_p
             return None
 
         def _cover_odds(side_key: str) -> float:
             """DC price covering that side, used to spot a hopeless underdog."""
             label = "home or draw" if side_key == "home_team15" else "draw or away"
             for market in grid.get("markets") or []:
-                if str(market.get("id")) != "10":
+                if not isinstance(market, dict) or str(market.get("id") or market.get("marketId") or "") != "10":
                     continue
                 for out in market.get("outcomes") or []:
                     if str(out.get("desc") or "").strip().lower() == label:
@@ -1980,8 +1379,6 @@ def dna3_ticket(
         def _conf_kind(want: str) -> tuple[float, str]:
             if want == "under25":
                 return sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10)), "goals"
-            if want == "over25":
-                return sum(1 for g in both10 if int(g["total"]) > 2.5) / max(1, len(both10)), "goals"
             if want == "home_team15":
                 return h10["scored2"], "goals"
             if want == "away_team15":
@@ -1992,56 +1389,75 @@ def dna3_ticket(
                 return unbeaten_a, "double chance"
             return 1 - draw_rate, "double chance"
 
+        def _allowed(want: str, cand: tuple[str, str, str, float, str, str, float], c_conf: float, c_kind: str) -> bool:
+            if c_kind == "double chance" and c_conf < 0.70:
+                # Same 70% observed-unbeaten bar as best_per_game: a DC is a
+                # fallback only and never rides on a weak record.
+                return False
+            if want == "dc_12" and draw_guard:
+                # Home or Away dies on the draw this match is prone to.
+                return False
+            if want in ("home_team15", "away_team15") and draw_guard:
+                # A 1-1 kills team goals; draw-prone games take a DC instead.
+                return False
+            if want in ("home_team15", "away_team15") and cand[3] > 2.20 and c_conf < 0.8:
+                return False
+            if want in ("home_team15", "away_team15") and _cover_odds(want) > 2.60:
+                # Common sense: a big underdog is not scoring twice just because
+                # its lower-league form says so.
+                return False
+            if c_kind == "goals" and cand[3] > 3.0 and c_conf < 0.6:
+                return False
+            return True
+
         found = None
-        conf = kind = ""
-        first_found = None
+        conf = 0.0
+        kind = ""
         rule_used = rule
         for want in order:
             cand = _find(want)
             if not cand:
                 continue
-            if first_found is None:
-                first_found = cand
             c_conf, c_kind = _conf_kind(want)
-            if c_kind == "double chance" and c_conf < 0.5:
-                continue
-            if want in ("home_team15", "away_team15") and cand[3] > 2.20 and c_conf < 0.8:
-                continue
-            if want in ("home_team15", "away_team15") and _cover_odds(want) > 2.60:
-                # Common sense: a big underdog is not scoring twice just because
-                # its lower-league form says so.
-                continue
-            if c_kind == "goals" and cand[3] > 3.0 and c_conf < 0.6:
+            if not _allowed(want, cand, c_conf, c_kind):
                 continue
             found, conf, kind = cand, c_conf, c_kind
             rule_used = rule if want == spec else "fallback-dc"
             break
-        if found is None:
-            # Prefer a plain double chance over reinstating a rejected leg.
-            found = _find(fallback_dc) or _find("dc_12") or first_found
-            if found:
-                conf, kind = _conf_kind(found[5])
-                rule_used = "fallback-dc"
         if not found:
             continue
+
+        def _alt_supported(alt: str) -> bool:
+            if alt == "under25":
+                return under10 >= 0.80 and avg_total10 <= 2.2
+            if alt == "home_team15":
+                return not draw_guard and h10["scored2"] >= 0.7 and a10["conc2"] >= 0.6
+            if alt == "away_team15":
+                return not draw_guard and a10["scored2"] >= 0.8 and h10["conc2"] >= 0.8
+            return False
+
         if kind == "double chance" and found[3] < 1.15:
             strong_team = "home_team15" if float(home.get("gfa") or 0) >= float(away.get("gfa") or 0) else "away_team15"
-            for alt in ("under25", strong_team, "over25"):
+            for alt in ("under25", strong_team):
                 cand = _find(alt)
-                if not cand:
+                if not cand or not _alt_supported(alt):
                     continue
-                c_conf, c_kind = _conf_kind(alt)
-                if c_conf >= 0.60:
-                    found, conf, kind = cand, c_conf, c_kind
-                    rule_used = "low-dc-goals-swap"
-                    break
-        label, oid, specifier, odds, market_id, used = found
-        under_rate = sum(1 for g in both10 if int(g["total"]) < 2.5) / max(1, len(both10))
+                a_conf, a_kind = _conf_kind(alt)
+                if not _allowed(alt, cand, a_conf, a_kind):
+                    continue
+                found = cand
+                conf, kind = a_conf, a_kind
+                rule_used = "low-dc-goals-swap"
+                break
+        label, oid, specifier, odds, market_id, used, market_p = found
+        # Report the market-blended probability, not the raw observed rate:
+        # a leg the market prices at 30% cannot be shown as 80% sure.
+        model_p = 0.5 * min(float(conf), 0.90) + 0.5 * float(market_p)
         over25_rate = sum(1 for g in both10 if int(g["total"]) > 2.5) / max(1, len(both10))
         fact = (
             f"DNA++: {row['home']} scored2+10 {h10['scored2']:.0%}, conc2+10 {a10['conc2']:.0%}; "
             f"{row['away']} scored2+10 {a10['scored2']:.0%}, conc2+10 {h10['conc2']:.0%}; "
-            f"under2.5 {under_rate:.0%}, over2.5 {over25_rate:.0%}, draws {draw_rate:.0%}. Rule {rule_used} -> {label}."
+            f"under2.5 {under10:.0%}, over2.5 {over25_rate:.0%}, draws {draw_rate:.0%}. Rule {rule_used} -> {label}."
         )
         keep = {
             "eventId": str(grid.get("eventId")),
@@ -2055,7 +1471,7 @@ def dna3_ticket(
             "espnAway": row["away"],
             "league": row.get("league"),
             "date": row.get("date"),
-            "modelP": round(float(conf), 4),
+            "modelP": round(model_p, 4),
             "kind": kind,
             "rule": rule_used,
         }
@@ -2108,6 +1524,8 @@ def attach_grid(keeps: list[dict[str, Any]], board: list[dict[str, Any]]) -> lis
                 if want_line is None or line is None or abs(line - want_line) > 0.01:
                     continue
                 side = str(keep.get("selection") or "").split()[0].lower()
+                if not total_policy_ok(side, line):
+                    continue
                 for outcome in market.get("outcomes") or []:
                     if not isinstance(outcome, dict):
                         continue
@@ -2121,7 +1539,7 @@ def attach_grid(keeps: list[dict[str, Any]], board: list[dict[str, Any]]) -> lis
                         odds = float(outcome.get("odds"))
                     except (TypeError, ValueError):
                         continue
-                    if odds <= 1.0:
+                    if odds < MIN_ODDS:
                         continue
                     score = pair
                     if score > best[0]:

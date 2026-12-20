@@ -1,10 +1,12 @@
 import json
+import os
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from linecraft.book import BookError, assert_share_only, share_sporty
 from linecraft.config import load_config
-from linecraft.feeds import pull_games
+from linecraft.feeds import pull_games, sporty_urls
 from linecraft.__main__ import selections_from_keeps
 from linecraft.grok import draw_form_ok, importance_ok, over_is_strict, result_call, under_is_strict
 
@@ -61,6 +63,50 @@ class BookTests(unittest.TestCase):
         self.assertNotIn("stake", selection)
         self.assertIn("/orders/share", captured["url"])
 
+    def test_share_uses_region_and_retries_throttling(self) -> None:
+        calls = []
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"bizCode": 10000, "data": {"shareCode": "TEST02"}}).encode()
+
+        def fake_urlopen(req, timeout=0, **kwargs):
+            calls.append(req)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+            return FakeResp()
+
+        with patch.dict(os.environ, {"SPORTY_REGION": "ke", "SPORTY_ORIGIN": "https://example.test/"}, clear=False), \
+                patch("linecraft.book.urllib.request.urlopen", fake_urlopen), \
+                patch("linecraft.book.time.sleep") as sleep:
+            result = share_sporty(
+                [{
+                    "eventId": "sr:match:1",
+                    "marketId": "18",
+                    "specifier": "total=2.5",
+                    "outcomeId": "12",
+                    "odds": 1.9,
+                }]
+            )
+        self.assertEqual(result["data"]["shareCode"], "TEST02")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(calls[0].full_url, "https://example.test/api/ke/orders/share")
+        self.assertEqual(calls[0].headers.get("Current-country"), "KE")
+        self.assertEqual(calls[0].headers.get("Referer"), "https://example.test/ke/")
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_sporty_urls_normalises_region_and_origin(self) -> None:
+        with patch.dict(os.environ, {"SPORTY_REGION": " KE ", "SPORTY_ORIGIN": "https://example.test/"}, clear=False):
+            urls = sporty_urls()
+        self.assertEqual(urls["share"], "https://example.test/api/ke/orders/share")
+        self.assertEqual(urls["upcoming"], "https://example.test/api/ke/factsCenter/pcUpcomingEvents")
+
     def test_unknown_provider_is_refused(self) -> None:
         with self.assertRaises(Exception):
             pull_games({"provider": "stake-now", "sports": []})
@@ -81,7 +127,7 @@ class BookTests(unittest.TestCase):
 
     def test_text_pick_matches_live_grid_outcome(self) -> None:
         ready = selections_from_keeps(
-            [{"eventId": "sr:match:9", "selection": "Over 2.5", "fact": "x" * 50}],
+            [{"eventId": "sr:match:9", "selection": "Under 2.5", "fact": "x" * 50}],
             [{
                 "eventId": "sr:match:9",
                 "markets": [{
@@ -94,9 +140,37 @@ class BookTests(unittest.TestCase):
                 }],
             }],
         )
-        self.assertEqual(ready[0]["outcomeId"], "12")
+        self.assertEqual(ready[0]["outcomeId"], "13")
         self.assertEqual(ready[0]["odds"], "1.91")
         self.assertIsInstance(ready[0]["odds"], str)
+
+    def test_text_pick_rejects_banned_market_and_line(self) -> None:
+        fixture = {
+            "eventId": "sr:match:9",
+            "markets": [
+                {
+                    "id": "18",
+                    "specifier": "total=2.5",
+                    "outcomes": [{"id": "12", "desc": "Over 2.5", "odds": "2.10"}],
+                },
+                {
+                    "id": "68",
+                    "specifier": "total=0.5",
+                    "outcomes": [{"id": "68", "desc": "Over 0.5", "odds": "1.50"}],
+                },
+                {
+                    "id": "18",
+                    "specifier": "total=1.5",
+                    "outcomes": [{"id": "15", "desc": "Over 1.5", "odds": "1.05"}],
+                },
+            ],
+        }
+        for selection in ("Over 2.5", "Over 0.5", "Over 1.5"):
+            ready = selections_from_keeps(
+                [{"eventId": "sr:match:9", "selection": selection, "fact": "x" * 50}],
+                [fixture],
+            )
+            self.assertEqual(ready, [], selection)
 
     def test_under_without_both_teams_is_rejected(self) -> None:
         self.assertFalse(under_is_strict("Home scored only 1 in last 5. Away was not confirmed."))
@@ -113,6 +187,19 @@ class BookTests(unittest.TestCase):
         self.assertTrue(over_is_strict(both, "Over 2.5"))
         short = "Home average 1.1 goals per game and away average 1.0 goals per game."
         self.assertFalse(over_is_strict(short, "Over 2.5"))
+
+    def test_selection_policy_bans_lines_and_first_half_market(self) -> None:
+        from linecraft.grok import selection_policy_ok
+
+        self.assertTrue(selection_policy_ok("18", "Under 2.5", "total=2.5"))
+        self.assertTrue(selection_policy_ok("18", "Over", "total=1.5"))
+        self.assertTrue(selection_policy_ok("19", "Over 1.5"))
+        self.assertFalse(selection_policy_ok("18", "Over 2.5", "total=2.5"))
+        self.assertFalse(selection_policy_ok("18", "Over 3.5", "total=3.5"))
+        self.assertFalse(selection_policy_ok("18", "Under 1.5", "total=1.5"))
+        self.assertFalse(selection_policy_ok("68", "Under 2.5", "total=2.5"))
+        self.assertFalse(selection_policy_ok("20", "Over 2.5"))
+        self.assertFalse(selection_policy_ok("", "Over 4.5"))
 
     def test_result_needs_a_double_expected_goals_gap(self) -> None:
         close = "Home xG 1.40 and away xG 1.43. Both sides are in the same band."

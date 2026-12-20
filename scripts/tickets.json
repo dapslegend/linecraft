@@ -4,7 +4,7 @@
   {
    "code": "GYSBL7",
    "algo": "disciplined",
-   "date": "2026-12-12",
+   "date": "2026-12-11",
    "legs": [
     [
      "Como 1907",
@@ -32,7 +32,7 @@
      "18",
      "Under",
      2.5,
-     3.45
+     null
     ],
     [
      "Borussia Dortmund",
@@ -40,7 +40,7 @@
      "18",
      "Under",
      2.5,
-     8.75
+     null
     ],
     [
      "Cologne",
@@ -48,7 +48,7 @@
      "18",
      "Over",
      3.5,
-     1.07
+     null
     ],
     [
      "Paderborn",
@@ -56,7 +56,7 @@
      "18",
      "Over",
      3.5,
-     1.2
+     null
     ],
     [
      "Stuttgart",
@@ -64,7 +64,7 @@
      "18",
      "Under",
      2.5,
-     2.5
+     null
     ],
     [
      "Fulham",
@@ -72,7 +72,7 @@
      "18",
      "Under",
      2.5,
-     1.13
+     null
     ],
     [
      "Ipswich Town",
@@ -80,7 +80,7 @@
      "18",
      "Under",
      2.5,
-     10.0
+     null
     ],
     [
      "Liverpool",
@@ -88,7 +88,7 @@
      "18",
      "Over",
      3.5,
-     19.0
+     null
     ],
     [
      "Villarreal",
@@ -96,7 +96,7 @@
      "18",
      "Under",
      2.5,
-     1.09
+     null
     ],
     [
      "FC Utrecht",
@@ -104,7 +104,7 @@
      "18",
      "Over",
      4.5,
-     17.0
+     null
     ],
     [
      "Estoril Praia",
@@ -112,7 +112,7 @@
      "18",
      "Over",
      3.5,
-     17.0
+     null
     ],
     [
      "Lecce",
@@ -120,7 +120,7 @@
      "18",
      "Under",
      2.5,
-     1.01
+     null
     ],
     [
      "Man City",
@@ -128,7 +128,7 @@
      "18",
      "Under",
      2.5,
-     3.1
+     null
     ],
     [
      "Borussia M\u00b4gladbach",
@@ -136,7 +136,7 @@
      "18",
      "Under",
      2.5,
-     3.0
+     null
     ],
     [
      "Malaga CF",
@@ -144,7 +144,7 @@
      "18",
      "Over",
      3.5,
-     1.65
+     null
     ],
     [
      "SC Heerenveen",
@@ -152,7 +152,7 @@
      "18",
      "Under",
      2.5,
-     1.35
+     null
     ],
     [
      "Maritimo Madeira",
@@ -160,7 +160,7 @@
      "18",
      "Over",
      3.5,
-     17.0
+     null
     ],
     [
      "Angers",
@@ -168,7 +168,7 @@
      "18",
      "Over",
      3.5,
-     19.0
+     null
     ],
     [
      "Brest",
@@ -176,7 +176,7 @@
      "18",
      "Under",
      2.5,
-     1.01
+     null
     ],
     [
      "Le Havre",
@@ -184,7 +184,7 @@
      "18",
      "Under",
      2.5,
-     1.13
+     null
     ],
     [
      "Nice",
@@ -192,7 +192,7 @@
      "18",
      "Over",
      3.5,
-     4.6
+     null
     ],
     [
      "Como 1907",
@@ -200,7 +200,7 @@
      "18",
      "Under",
      2.5,
-     1.93
+     null
     ],
     [
      "PEC Zwolle",
@@ -208,7 +208,7 @@
      "18",
      "Under",
      2.5,
-     1.03
+     null
     ],
     [
      "Betis",
@@ -216,7 +216,7 @@
      "18",
      "Under",
      2.5,
-     1.07
+     null
     ],
     [
      "Gil Vicente Barcelos",
@@ -224,7 +224,7 @@
      "18",
      "Under",
      2.5,
-     1.93
+     null
     ]
    ],
    "reconstructed": true,
@@ -245,7 +245,7 @@
      "10",
      "Draw or Away",
      null,
-     9.5
+     null
     ],
     [
      "Cagliari",
@@ -253,7 +253,7 @@
      "10",
      "Home or Away",
      null,
-     4.6
+     null
     ],
     [
      "Borussia Dortmund",
@@ -261,7 +261,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Cologne",
@@ -269,7 +269,7 @@
      "10",
      "Home or Away",
      null,
-     1.09
+     null
     ],
     [
      "Paderborn",
@@ -277,7 +277,7 @@
      "10",
      "Home or Away",
      null,
-     1.07
+     null
     ],
     [
      "Stuttgart",
@@ -285,7 +285,7 @@
      "10",
      "Home or Draw",
      null,
-     1.01
+     null
     ],
     [
      "Fulham",
@@ -293,7 +293,7 @@
      "10",
      "Draw or Away",
      null,
-     1.01
+     null
     ],
     [
      "Ipswich Town",
@@ -301,7 +301,7 @@
      "10",
      "Home or Away",
      null,
-     1.05
+     null
     ],
     [
      "Liverpool",
@@ -309,7 +309,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "Villarreal",
@@ -317,7 +317,7 @@
      "10",
      "Home or Away",
      null,
-     1.02
+     null
     ],
     [
      "FC Utrecht",
@@ -325,7 +325,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Estoril Praia",
@@ -333,7 +333,7 @@
      "10",
      "Home or Away",
      null,
-     1.08
+     null
     ],
     [
      "Lecce",
@@ -341,7 +341,7 @@
      "10",
      "Home or Away",
      null,
-     1.07
+     null
     ],
     [
      "Man City",
@@ -349,7 +349,7 @@
      "10",
      "Home or Away",
      null,
-     1.26
+     null
     ],
     [
      "Borussia M\u00b4gladbach",
@@ -357,7 +357,7 @@
      "10",
      "Draw or Away",
      null,
-     1.02
+     null
     ],
     [
      "Malaga CF",
@@ -365,7 +365,7 @@
      "10",
      "Home or Away",
      null,
-     1.03
+     null
     ],
     [
      "SC Heerenveen",
@@ -373,7 +373,7 @@
      "10",
      "Home or Away",
      null,
-     1.11
+     null
     ],
     [
      "Maritimo Madeira",
@@ -381,7 +381,7 @@
      "10",
      "Home or Away",
      null,
-     3.7
+     null
     ],
     [
      "Angers",
@@ -389,7 +389,7 @@
      "10",
      "Home or Away",
      null,
-     1.14
+     null
     ],
     [
      "Brest",
@@ -397,7 +397,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "Le Havre",
@@ -405,7 +405,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Nice",
@@ -413,7 +413,7 @@
      "10",
      "Home or Away",
      null,
-     1.09
+     null
     ],
     [
      "Como 1907",
@@ -421,7 +421,7 @@
      "10",
      "Home or Away",
      null,
-     1.03
+     null
     ],
     [
      "PEC Zwolle",
@@ -429,7 +429,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Betis",
@@ -437,7 +437,7 @@
      "10",
      "Home or Away",
      null,
-     8.0
+     null
     ],
     [
      "Gil Vicente Barcelos",
@@ -445,7 +445,7 @@
      "10",
      "Home or Away",
      null,
-     1.11
+     null
     ]
    ],
    "reconstructed": true,
@@ -596,26 +596,26 @@
     [
      "Levante",
      "Alaves",
-     "18",
-     "Under",
-     2.5,
-     2.1
+     "10",
+     "Draw or Away",
+     null,
+     null
     ],
     [
      "Cagliari",
      "Venezia FC",
-     "18",
-     "Under",
-     2.5,
-     1.74
+     "10",
+     "Home or Away",
+     null,
+     null
     ],
     [
      "Borussia Dortmund",
      "Augsburg",
-     "18",
-     "Under",
-     2.5,
-     3.2
+     "10",
+     "Home or Draw",
+     null,
+     null
     ],
     [
      "Cologne",
@@ -636,98 +636,98 @@
     [
      "Stuttgart",
      "Union Berlin",
-     "18",
-     "Under",
-     2.5,
-     3.25
+     "19",
+     "Over",
+     1.5,
+     null
     ],
     [
      "Fulham",
      "Brentford",
-     "18",
-     "Under",
-     2.5,
-     2.05
+     "10",
+     "Draw or Away",
+     null,
+     null
     ],
     [
      "Ipswich Town",
      "Newcastle",
-     "18",
-     "Under",
-     2.5,
-     2.25
+     "10",
+     "Draw or Away",
+     null,
+     null
     ],
     [
      "Liverpool",
      "Leeds United",
-     "18",
-     "Over",
-     3.5,
-     2.7
+     "10",
+     "Home or Draw",
+     null,
+     null
     ],
     [
      "Villarreal",
      "Rayo Vallecano",
-     "18",
-     "Under",
-     2.5,
-     2.8
+     "10",
+     "Home or Away",
+     null,
+     null
     ],
     [
      "FC Utrecht",
      "Fortuna Sittard",
      "18",
      "Over",
-     4.5,
-     4.4
+     3.5,
+     null
     ],
     [
      "Estoril Praia",
      "Santa Clara Azores",
-     "18",
-     "Over",
-     3.5,
-     3.7
+     "10",
+     "Draw or Away",
+     null,
+     null
     ],
     [
      "Lecce",
      "Sassuolo",
-     "18",
-     "Under",
-     2.5,
-     2.05
+     "10",
+     "Home or Away",
+     null,
+     null
     ],
     [
      "Man City",
      "Chelsea",
-     "18",
-     "Under",
-     2.5,
-     2.85
+     "10",
+     "Home or Away",
+     null,
+     null
     ],
     [
-     "Borussia Monchengladbach",
+     "Borussia M\u00b4gladbach",
      "Eintracht Frankfurt",
-     "18",
-     "Under",
-     2.5,
-     3.1
+     "20",
+     "Over",
+     1.5,
+     null
     ],
     [
      "Malaga CF",
      "Barcelona",
-     "18",
+     "20",
      "Over",
-     3.5,
-     1.58
+     1.5,
+     null
     ],
     [
      "SC Heerenveen",
      "Go Ahead Eagles",
-     "18",
-     "Under",
-     2.5,
-     3.0
+     "19",
+     "Over",
+     1.5,
+     null
     ],
     [
      "Maritimo Madeira",
@@ -748,26 +748,26 @@
     [
      "Brest",
      "ESTAC Troyes",
-     "18",
-     "Under",
-     2.5,
-     2.15
+     "10",
+     "Home or Draw",
+     null,
+     null
     ],
     [
      "Le Havre",
      "Le Mans FC",
      "18",
-     "Under",
-     2.5,
-     1.91
+     "Over",
+     3.5,
+     null
     ],
     [
      "Nice",
      "Lens",
-     "18",
-     "Over",
-     3.5,
-     2.45
+     "10",
+     "Home or Draw",
+     null,
+     null
     ],
     [
      "Como 1907",
@@ -780,26 +780,26 @@
     [
      "PEC Zwolle",
      "Excelsior Rotterdam",
-     "18",
-     "Under",
-     2.5,
-     2.05
+     "10",
+     "Home or Draw",
+     null,
+     null
     ],
     [
      "Betis",
      "Racing Santander",
-     "18",
-     "Under",
-     2.5,
-     3.75
+     "19",
+     "Over",
+     1.5,
+     null
     ],
     [
      "Gil Vicente Barcelos",
      "Sporting",
-     "18",
-     "Under",
-     2.5,
-     1.89
+     "10",
+     "Draw or Away",
+     null,
+     null
     ]
    ],
    "reconstructed": true,
@@ -820,7 +820,7 @@
      "10",
      "Draw or Away",
      null,
-     9.5
+     null
     ],
     [
      "Cagliari",
@@ -828,7 +828,7 @@
      "18",
      "Under",
      2.5,
-     1.01
+     null
     ],
     [
      "Borussia Dortmund",
@@ -836,7 +836,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Cologne",
@@ -844,7 +844,7 @@
      "20",
      "Over",
      1.5,
-     10.5
+     null
     ],
     [
      "Paderborn",
@@ -852,7 +852,7 @@
      "19",
      "Over",
      1.5,
-     13.0
+     null
     ],
     [
      "Stuttgart",
@@ -860,7 +860,7 @@
      "10",
      "Home or Draw",
      null,
-     1.01
+     null
     ],
     [
      "Fulham",
@@ -868,7 +868,7 @@
      "10",
      "Draw or Away",
      null,
-     1.01
+     null
     ],
     [
      "Ipswich Town",
@@ -876,7 +876,7 @@
      "10",
      "Home or Away",
      null,
-     1.05
+     null
     ],
     [
      "Liverpool",
@@ -884,7 +884,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "Villarreal",
@@ -892,7 +892,7 @@
      "10",
      "Home or Away",
      null,
-     1.02
+     null
     ],
     [
      "FC Utrecht",
@@ -900,7 +900,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Estoril Praia",
@@ -908,7 +908,7 @@
      "10",
      "Home or Away",
      null,
-     1.08
+     null
     ],
     [
      "Lecce",
@@ -916,7 +916,7 @@
      "10",
      "Home or Away",
      null,
-     1.07
+     null
     ],
     [
      "Man City",
@@ -924,7 +924,7 @@
      "10",
      "Home or Away",
      null,
-     1.26
+     null
     ],
     [
      "Borussia M\u00b4gladbach",
@@ -932,7 +932,7 @@
      "10",
      "Draw or Away",
      null,
-     1.02
+     null
     ],
     [
      "Malaga CF",
@@ -940,7 +940,7 @@
      "20",
      "Over",
      1.5,
-     1.09
+     null
     ],
     [
      "SC Heerenveen",
@@ -948,7 +948,7 @@
      "19",
      "Over",
      1.5,
-     2.75
+     null
     ],
     [
      "Maritimo Madeira",
@@ -956,7 +956,7 @@
      "10",
      "Home or Away",
      null,
-     3.7
+     null
     ],
     [
      "Angers",
@@ -964,7 +964,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Brest",
@@ -972,7 +972,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "Le Havre",
@@ -980,7 +980,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Nice",
@@ -988,7 +988,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "Como 1907",
@@ -996,7 +996,7 @@
      "18",
      "Under",
      2.5,
-     1.93
+     null
     ],
     [
      "PEC Zwolle",
@@ -1004,7 +1004,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Betis",
@@ -1012,7 +1012,7 @@
      "10",
      "Home or Away",
      null,
-     8.0
+     null
     ],
     [
      "Gil Vicente Barcelos",
@@ -1020,7 +1020,7 @@
      "10",
      "Home or Away",
      null,
-     1.11
+     null
     ]
    ],
    "reconstructed": true,
@@ -1236,7 +1236,7 @@
      1.03
     ],
     [
-     "FC Porto",
+     "Porto",
      "Estrela Amadora",
      "19",
      "Over",
@@ -1497,7 +1497,7 @@
      1.16
     ],
     [
-     "FC Porto",
+     "Porto",
      "Estrela Amadora",
      "19",
      "Over",
@@ -1718,7 +1718,7 @@
      1.17
     ],
     [
-     "FC Porto",
+     "Porto",
      "Estrela Amadora",
      "19",
      "Over",
@@ -1784,7 +1784,7 @@
      "20",
      "Over",
      1.5,
-     1.42
+     null
     ],
     [
      "Lecce",
@@ -1792,7 +1792,7 @@
      "20",
      "Over",
      1.5,
-     1.5
+     null
     ],
     [
      "Napoli",
@@ -1800,7 +1800,7 @@
      "68",
      "Under",
      1.5,
-     1.21
+     null
     ],
     [
      "Crewe Alexandra",
@@ -1808,7 +1808,7 @@
      "20",
      "Over",
      1.5,
-     10.5
+     null
     ],
     [
      "Fleetwood Town",
@@ -1816,7 +1816,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "Liverpool",
@@ -1824,7 +1824,7 @@
      "68",
      "Under",
      1.5,
-     1.3
+     null
     ],
     [
      "SC Telstar",
@@ -1832,7 +1832,7 @@
      "68",
      "Under",
      1.5,
-     1.94
+     null
     ],
     [
      "Sydney FC",
@@ -1840,7 +1840,7 @@
      "68",
      "Under",
      1.5,
-     1.02
+     null
     ],
     [
      "Energie Cottbus",
@@ -1848,7 +1848,7 @@
      "68",
      "Under",
      1.5,
-     1.03
+     null
     ],
     [
      "West Bromwich Albion",
@@ -1856,7 +1856,7 @@
      "18",
      "Under",
      2.5,
-     1.01
+     null
     ],
     [
      "Granada",
@@ -1864,7 +1864,7 @@
      "68",
      "Under",
      1.5,
-     1.8
+     null
     ],
     [
      "Kasimpasa Istanbul",
@@ -1872,7 +1872,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Cambridge United",
@@ -1880,7 +1880,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Wellington Phoenix FC",
@@ -1888,7 +1888,7 @@
      "68",
      "Under",
      1.5,
-     1.55
+     null
     ],
     [
      "Clermont Foot",
@@ -1896,7 +1896,7 @@
      "68",
      "Under",
      1.5,
-     1.09
+     null
     ],
     [
      "Al-Taawoun FC",
@@ -1904,7 +1904,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Crystal Palace",
@@ -1912,7 +1912,7 @@
      "10",
      "Home or Away",
      null,
-     1.06
+     null
     ]
    ],
    "reconstructed": true,
@@ -1940,15 +1940,15 @@
      3.5
     ],
     [
-     "Al-Shabab",
+     "Al-Shabab FC (SA)",
      "Neom SC",
      "10",
      "Home or Draw",
      null,
-     1.4
+     null
     ],
     [
-     "Al-Fateh",
+     "Al-Fateh SC",
      "Al-Kholood",
      "10",
      "Draw or Away",
@@ -1964,8 +1964,8 @@
      1.19
     ],
     [
-     "Al-Riyadh",
-     "Al-Ittihad",
+     "Al-Riyadh SC",
+     "Al-Ittihad Club",
      "10",
      "Draw or Away",
      null,
@@ -2044,7 +2044,7 @@
      1.27
     ],
     [
-     "Al-Fayha",
+     "Al-Fayha FC",
      "Al Nassr Club",
      "10",
      "Draw or Away",
@@ -2071,7 +2071,7 @@
      "20",
      "Over",
      1.5,
-     1.57
+     null
     ],
     [
      "Plymouth Argyle",
@@ -2079,7 +2079,7 @@
      "68",
      "Under",
      1.5,
-     2.65
+     null
     ],
     [
      "Frosinone",
@@ -2087,7 +2087,7 @@
      "20",
      "Over",
      1.5,
-     1.42
+     null
     ],
     [
      "Middlesbrough FC",
@@ -2095,7 +2095,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Burnley",
@@ -2103,7 +2103,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "SC Telstar",
@@ -2111,7 +2111,7 @@
      "68",
      "Under",
      1.5,
-     1.94
+     null
     ],
     [
      "Lecce",
@@ -2119,7 +2119,7 @@
      "20",
      "Over",
      1.5,
-     1.5
+     null
     ],
     [
      "Brentford",
@@ -2127,7 +2127,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "Energie Cottbus",
@@ -2135,7 +2135,7 @@
      "20",
      "Over",
      1.5,
-     11.5
+     null
     ],
     [
      "Wrexham AFC",
@@ -2143,7 +2143,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Konyaspor",
@@ -2151,7 +2151,7 @@
      "19",
      "Over",
      1.5,
-     5.75
+     null
     ],
     [
      "West Bromwich Albion",
@@ -2159,7 +2159,7 @@
      "18",
      "Under",
      2.5,
-     1.01
+     null
     ],
     [
      "Birmingham City",
@@ -2167,7 +2167,7 @@
      "68",
      "Under",
      1.5,
-     1.17
+     null
     ],
     [
      "Millwall FC",
@@ -2175,7 +2175,7 @@
      "68",
      "Under",
      1.5,
-     2.0
+     null
     ],
     [
      "Leyton Orient London",
@@ -2183,7 +2183,7 @@
      "68",
      "Under",
      1.5,
-     1.1
+     null
     ],
     [
      "Augsburg",
@@ -2191,7 +2191,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ]
    ],
    "reconstructed": true,
@@ -2212,7 +2212,7 @@
      "19",
      "Over",
      1.5,
-     1.14
+     null
     ],
     [
      "PSV Eindhoven",
@@ -2236,7 +2236,7 @@
      "19",
      "Over",
      1.5,
-     3.75
+     null
     ],
     [
      "RC Deportivo de A Coruna",
@@ -2252,7 +2252,7 @@
      "20",
      "Over",
      1.5,
-     1.5
+     null
     ],
     [
      "Arsenal",
@@ -2292,7 +2292,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Santa Clara Azores",
@@ -2308,7 +2308,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "FC Arouca",
@@ -2316,7 +2316,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Augsburg",
@@ -2324,7 +2324,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "Getafe",
@@ -2372,7 +2372,7 @@
      "19",
      "Over",
      1.5,
-     5.75
+     null
     ],
     [
      "Feyenoord",
@@ -2388,7 +2388,7 @@
      "20",
      "Over",
      1.5,
-     1.42
+     null
     ],
     [
      "St. Truidense VV",
@@ -2412,7 +2412,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "NEC Nijmegen",
@@ -2428,7 +2428,7 @@
      "68",
      "Under",
      1.5,
-     1.19
+     null
     ],
     [
      "SC Telstar",
@@ -2436,7 +2436,7 @@
      "68",
      "Under",
      1.5,
-     1.94
+     null
     ],
     [
      "Granada",
@@ -2444,7 +2444,7 @@
      "68",
      "Under",
      1.5,
-     1.8
+     null
     ],
     [
      "Brighton",
@@ -2468,7 +2468,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Paris FC",
@@ -2484,7 +2484,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Aris Thessaloniki",
@@ -2500,7 +2500,7 @@
      "19",
      "Over",
      1.5,
-     4.9
+     null
     ],
     [
      "Motherwell FC",
@@ -2508,7 +2508,7 @@
      "68",
      "Under",
      1.5,
-     1.17
+     null
     ],
     [
      "Kasimpasa Istanbul",
@@ -2516,7 +2516,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Celta",
@@ -2532,7 +2532,7 @@
      "20",
      "Over",
      1.5,
-     2.1
+     null
     ],
     [
      "Union Berlin",
@@ -2556,7 +2556,7 @@
      "68",
      "Under",
      1.5,
-     1.13
+     null
     ],
     [
      "Freiburg",
@@ -2572,7 +2572,7 @@
      "68",
      "Under",
      1.5,
-     3.1
+     null
     ],
     [
      "Atalanta",
@@ -2596,7 +2596,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "KVC Westerlo",
@@ -2620,7 +2620,7 @@
      "18",
      "Under",
      2.5,
-     1.04
+     null
     ],
     [
      "Roma",
@@ -2628,7 +2628,7 @@
      "19",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Bayern Munich",
@@ -2636,7 +2636,7 @@
      "19",
      "Over",
      1.5,
-     1.42
+     null
     ],
     [
      "AE Kifisia FC",
@@ -2644,7 +2644,7 @@
      "10",
      "Home or Draw",
      null,
-     1.05
+     null
     ],
     [
      "SV 07 Elversberg",
@@ -2652,7 +2652,7 @@
      "19",
      "Over",
      1.5,
-     11.0
+     null
     ],
     [
      "Rangers",
@@ -2668,7 +2668,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "KV Waasland-Beveren",
@@ -2676,7 +2676,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "Sevilla",
@@ -2684,7 +2684,7 @@
      "19",
      "Over",
      1.5,
-     1.25
+     null
     ],
     [
      "Union Gilloise",
@@ -2700,7 +2700,7 @@
      "10",
      "Home or Away",
      null,
-     1.03
+     null
     ],
     [
      "Mainz",
@@ -2708,7 +2708,7 @@
      "10",
      "Home or Away",
      null,
-     9.25
+     null
     ],
     [
      "Hibernian FC",
@@ -2716,7 +2716,7 @@
      "10",
      "Home or Away",
      null,
-     1.03
+     null
     ],
     [
      "Samsunspor",
@@ -2732,7 +2732,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Fortuna Sittard",
@@ -2740,7 +2740,7 @@
      "10",
      "Home or Away",
      null,
-     1.11
+     null
     ],
     [
      "Royal Charleroi SC",
@@ -2748,7 +2748,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Schalke",
@@ -2772,7 +2772,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Standard Liege",
@@ -2788,7 +2788,7 @@
      "10",
      "Home or Away",
      null,
-     1.08
+     null
     ],
     [
      "Cercle Brugge",
@@ -2796,7 +2796,7 @@
      "10",
      "Home or Away",
      null,
-     1.06
+     null
     ],
     [
      "Nice",
@@ -2804,7 +2804,7 @@
      "10",
      "Home or Away",
      null,
-     1.02
+     null
     ],
     [
      "Sunderland AFC",
@@ -2828,7 +2828,7 @@
      "10",
      "Home or Away",
      null,
-     1.06
+     null
     ]
    ],
    "reconstructed": true,
@@ -2850,7 +2850,7 @@
      "19",
      "Over",
      1.5,
-     1.14
+     null
     ],
     [
      "PSV Eindhoven",
@@ -2874,7 +2874,7 @@
      "19",
      "Over",
      1.5,
-     3.75
+     null
     ],
     [
      "RC Deportivo de A Coruna",
@@ -2890,7 +2890,7 @@
      "20",
      "Over",
      1.5,
-     1.5
+     null
     ],
     [
      "Arsenal",
@@ -2930,7 +2930,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Santa Clara Azores",
@@ -2946,7 +2946,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "FC Arouca",
@@ -2954,7 +2954,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Augsburg",
@@ -2962,7 +2962,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "Getafe",
@@ -3010,7 +3010,7 @@
      "19",
      "Over",
      1.5,
-     5.75
+     null
     ],
     [
      "Feyenoord",
@@ -3026,7 +3026,7 @@
      "20",
      "Over",
      1.5,
-     1.42
+     null
     ],
     [
      "St. Truidense VV",
@@ -3064,7 +3064,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "NEC Nijmegen",
@@ -3080,7 +3080,7 @@
      "68",
      "Under",
      1.5,
-     1.19
+     null
     ],
     [
      "SC Telstar",
@@ -3088,7 +3088,7 @@
      "68",
      "Under",
      1.5,
-     1.94
+     null
     ],
     [
      "Granada",
@@ -3096,7 +3096,7 @@
      "68",
      "Under",
      1.5,
-     1.8
+     null
     ],
     [
      "Brighton",
@@ -3120,7 +3120,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Paris FC",
@@ -3136,7 +3136,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Aris Thessaloniki",
@@ -3152,7 +3152,7 @@
      "19",
      "Over",
      1.5,
-     4.9
+     null
     ],
     [
      "Motherwell FC",
@@ -3160,7 +3160,7 @@
      "68",
      "Under",
      1.5,
-     1.17
+     null
     ],
     [
      "Kasimpasa Istanbul",
@@ -3168,7 +3168,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Celta",
@@ -3184,7 +3184,7 @@
      "20",
      "Over",
      1.5,
-     2.1
+     null
     ],
     [
      "Union Berlin",
@@ -3208,7 +3208,7 @@
      "68",
      "Under",
      1.5,
-     1.13
+     null
     ],
     [
      "Freiburg",
@@ -3224,7 +3224,7 @@
      "68",
      "Under",
      1.5,
-     3.1
+     null
     ],
     [
      "Atalanta",
@@ -3248,7 +3248,7 @@
      "68",
      "Under",
      1.5,
-     1.6
+     null
     ],
     [
      "KVC Westerlo",
@@ -3278,7 +3278,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Panathinaikos",
@@ -3326,7 +3326,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Getafe",
@@ -3342,7 +3342,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Torino",
@@ -3454,7 +3454,7 @@
      "68",
      "Under",
      1.5,
-     1.13
+     null
     ],
     [
      "Freiburg",
@@ -3492,7 +3492,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Barcelona",
@@ -3500,7 +3500,7 @@
      "19",
      "Over",
      1.5,
-     1.14
+     null
     ],
     [
      "Panathinaikos",
@@ -3524,7 +3524,7 @@
      "19",
      "Over",
      1.5,
-     3.75
+     null
     ],
     [
      "Rio Ave FC",
@@ -3580,7 +3580,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "FC Arouca",
@@ -3588,7 +3588,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Santa Clara Azores",
@@ -3612,7 +3612,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Getafe",
@@ -3628,7 +3628,7 @@
      "19",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "Aberdeen",
@@ -3716,7 +3716,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "AC Milan",
@@ -3724,7 +3724,7 @@
      "68",
      "Under",
      1.5,
-     1.19
+     null
     ],
     [
      "Nottingham Forest",
@@ -3764,7 +3764,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Motherwell FC",
@@ -3772,7 +3772,7 @@
      "68",
      "Under",
      1.5,
-     1.17
+     null
     ]
    ],
    "reconstructed": true,
@@ -3810,7 +3810,7 @@
      "68",
      "Under",
      1.5,
-     1.13
+     null
     ],
     [
      "Rayo Vallecano",
@@ -3850,7 +3850,7 @@
      "68",
      "Under",
      1.5,
-     3.1
+     null
     ],
     [
      "Estrela Amadora",
@@ -3866,7 +3866,7 @@
      "10",
      "Home or Draw",
      null,
-     1.05
+     null
     ],
     [
      "Valencia",
@@ -3874,7 +3874,7 @@
      "18",
      "Under",
      2.5,
-     1.04
+     null
     ],
     [
      "St Mirren FC",
@@ -3882,7 +3882,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "NEC Nijmegen",
@@ -3914,7 +3914,7 @@
      "10",
      "Home or Away",
      null,
-     3.6
+     null
     ],
     [
      "Bournemouth",
@@ -3922,7 +3922,7 @@
      "10",
      "Home or Away",
      null,
-     1.02
+     null
     ],
     [
      "Excelsior Rotterdam",
@@ -3930,7 +3930,7 @@
      "10",
      "Home or Away",
      null,
-     1.09
+     null
     ],
     [
      "Mainz",
@@ -3938,7 +3938,7 @@
      "10",
      "Home or Away",
      null,
-     9.25
+     null
     ],
     [
      "Dundee United",
@@ -3946,7 +3946,7 @@
      "10",
      "Home or Away",
      null,
-     1.03
+     null
     ],
     [
      "Hibernian FC",
@@ -3954,7 +3954,7 @@
      "10",
      "Home or Away",
      null,
-     1.03
+     null
     ],
     [
      "SV 07 Elversberg",
@@ -3962,7 +3962,7 @@
      "10",
      "Home or Away",
      null,
-     10.5
+     null
     ],
     [
      "Samsunspor",
@@ -3978,7 +3978,7 @@
      "68",
      "Under",
      1.5,
-     1.01
+     null
     ],
     [
      "Fortuna Sittard",
@@ -3986,7 +3986,7 @@
      "10",
      "Home or Away",
      null,
-     1.11
+     null
     ],
     [
      "Royal Charleroi SC",
@@ -3994,7 +3994,7 @@
      "10",
      "Home or Away",
      null,
-     1.01
+     null
     ],
     [
      "Schalke",
@@ -4026,7 +4026,7 @@
      "19",
      "Over",
      1.5,
-     1.75
+     null
     ],
     [
      "Cercle Brugge",
@@ -4034,7 +4034,7 @@
      "10",
      "Home or Away",
      null,
-     1.06
+     null
     ],
     [
      "Sevilla",
@@ -4042,7 +4042,7 @@
      "10",
      "Home or Draw",
      null,
-     1.01
+     null
     ],
     [
      "Sunderland AFC",
@@ -4066,7 +4066,7 @@
      "10",
      "Home or Away",
      null,
-     4.1
+     null
     ]
    ],
    "reconstructed": true,
@@ -4088,7 +4088,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Panathinaikos",
@@ -4136,7 +4136,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Getafe",
@@ -4152,7 +4152,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Torino",
@@ -4222,7 +4222,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Panathinaikos",
@@ -4270,7 +4270,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "AE Kifisia FC",
@@ -4278,7 +4278,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "FC Arouca",
@@ -4286,7 +4286,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Chelsea",
@@ -4302,7 +4302,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Getafe",
@@ -4318,7 +4318,7 @@
      "19",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "FC Utrecht",
@@ -4326,7 +4326,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Arsenal",
@@ -4374,7 +4374,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "St. Truidense VV",
@@ -4436,7 +4436,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Panathinaikos",
@@ -4484,7 +4484,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "AE Kifisia FC",
@@ -4492,7 +4492,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "Chelsea",
@@ -4508,7 +4508,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Getafe",
@@ -4524,7 +4524,7 @@
      "19",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "FC Utrecht",
@@ -4532,7 +4532,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Arsenal",
@@ -4580,7 +4580,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "St. Truidense VV",
@@ -4660,7 +4660,7 @@
      "19",
      "Over",
      1.5,
-     3.85
+     null
     ],
     [
      "Rayo Vallecano",
@@ -4690,7 +4690,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Panathinaikos",
@@ -4738,7 +4738,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "AE Kifisia FC",
@@ -4746,7 +4746,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "FC Arouca",
@@ -4754,7 +4754,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Chelsea",
@@ -4770,7 +4770,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Getafe",
@@ -4786,7 +4786,7 @@
      "19",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "FC Utrecht",
@@ -4794,7 +4794,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Arsenal",
@@ -4842,7 +4842,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ],
     [
      "St. Truidense VV",
@@ -4922,7 +4922,7 @@
      "68",
      "Under",
      1.5,
-     1.17
+     null
     ],
     [
      "Leeds United",
@@ -4930,7 +4930,7 @@
      "19",
      "Over",
      1.5,
-     3.85
+     null
     ],
     [
      "Rayo Vallecano",
@@ -4946,7 +4946,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "KVC Westerlo",
@@ -4986,7 +4986,7 @@
      "18",
      "Under",
      2.5,
-     1.04
+     null
     ],
     [
      "Osasuna",
@@ -4994,7 +4994,7 @@
      "20",
      "Over",
      1.5,
-     1.4
+     null
     ],
     [
      "St Mirren FC",
@@ -5002,7 +5002,7 @@
      "10",
      "Home or Away",
      null,
-     3.5
+     null
     ],
     [
      "NEC Nijmegen",
@@ -5018,7 +5018,7 @@
      "10",
      "Home or Away",
      null,
-     3.6
+     null
     ],
     [
      "Union Berlin",
@@ -5048,7 +5048,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Panathinaikos",
@@ -5096,7 +5096,7 @@
      "19",
      "Over",
      1.5,
-     1.8
+     null
     ],
     [
      "AE Kifisia FC",
@@ -5104,7 +5104,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "FC Arouca",
@@ -5112,7 +5112,7 @@
      "68",
      "Under",
      1.5,
-     2.45
+     null
     ],
     [
      "Chelsea",
@@ -5128,7 +5128,7 @@
      "19",
      "Over",
      1.5,
-     1.85
+     null
     ],
     [
      "Getafe",
@@ -5144,7 +5144,7 @@
      "19",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "FC Utrecht",
@@ -5152,7 +5152,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Arsenal",
@@ -5190,7 +5190,7 @@
      "20",
      "Over",
      2.5,
-     17.0
+     null
     ],
     [
      "Barcelona",
@@ -5198,7 +5198,7 @@
      "19",
      "Over",
      2.5,
-     1.5
+     null
     ],
     [
      "Celta",
@@ -5214,7 +5214,7 @@
      "19",
      "Over",
      1.5,
-     5.25
+     null
     ],
     [
      "Chelsea",
@@ -5246,7 +5246,7 @@
      "20",
      "Over",
      1.5,
-     17.0
+     null
     ]
    ],
    "reconstructed": true,

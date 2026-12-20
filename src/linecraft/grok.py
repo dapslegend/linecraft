@@ -233,6 +233,23 @@ def over_is_strict(text: str, selection: str = "") -> bool:
     return False
 
 
+def selection_policy_ok(market_id: str, selection: str, specifier: str = "") -> bool:
+    """Global line policy for one researcher pick.
+
+    A pick is refused when its market is 68 (1st half), when a total Over is
+    not 1.5, when an Under is not 2.5, or when a team-goals pick is not
+    Over 1.5. The line is read from the selection text or the specifier.
+    """
+    from linecraft import totals
+
+    side = side_of(selection)
+    line = _line_from(selection)
+    if line is None:
+        found = re.search(r"total\s*=\s*(\d+(?:\.\d+)?)", specifier or "", re.I)
+        line = float(found.group(1)) if found else None
+    return totals.selection_allowed(market_id, side, line)
+
+
 def think(fixtures: list[dict[str, Any]], config: dict[str, Any]) -> list[dict[str, Any]]:
     """Ask Grok to keep or drop each fixture. No search or no fact means drop."""
     settings = grok_settings(config)
@@ -247,9 +264,11 @@ def think(fixtures: list[dict[str, Any]], config: dict[str, Any]) -> list[dict[s
         "Call web_search at least once per match. Use x_search for injury or lineup news. "
         "Do not invent a stat. If you cannot source a concrete fact, selection must be null. "
         "Pick at most one outcome copied from that match grid. "
+        "Totals policy is fixed: Under is only ever 2.5; total Over is only ever 1.5; "
+        "never Over 2.5, Over 3.5 or Over 4.5; never the 1st-half market 68; never away team Over 2.5. "
         "UNDER is banned unless both teams are confirmed very low scoring, well defended, or weak in attack. "
-        "OVER is the same standard in reverse. Over 2.5 needs both teams at a combined rate above 2.5, "
-        "or each team around 1.5 goals per game. One high-scoring team or a head-to-head note is not enough. "
+        "OVER 1.5 needs both teams' sourced scoring rates to clear 1.5 combined or each around 1.0+ goals per game. "
+        "One high-scoring team or a head-to-head note is not enough. "
         "If neither test is sourced, selection must be null. "
         "You decide Home, Away, Draw, or double chance. Expected goals are context, not the decision. "
         "Before any Draw, Home or Draw, Draw or Away, or Home or Away, search the last five finished games for each team. "
@@ -320,9 +339,12 @@ def think(fixtures: list[dict[str, Any]], config: dict[str, Any]) -> list[dict[s
         if not importance_ok(fact):
             continue
         side = side_of(str(row.get("selection") or ""))
+        selection = str(row.get("selection") or "")
+        if not selection_policy_ok(str(row.get("marketId") or ""), selection, str(row.get("specifier") or "")):
+            continue
         if side == "under" and not under_is_strict(fact):
             continue
-        if side == "over" and not over_is_strict(fact, str(row.get("selection") or "")):
+        if side == "over" and not over_is_strict(fact, selection):
             continue
         if side in {"home", "away", *DRAW_SIDES}:
             call = result_call(fact, side)
