@@ -1407,6 +1407,212 @@
    ]
   },
   {
+   "code": "RHVXB2",
+   "algo": "mix-dc",
+   "date": "2026-12-16",
+   "tally": {
+    "loss": 4,
+    "win": 11
+   },
+   "legs": [
+    {
+     "home": "Fleetwood Town",
+     "away": "Everton",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 3.5,
+     "verdict": "loss",
+     "score": [
+      0,
+      4
+     ]
+    },
+    {
+     "home": "Al-Shabab",
+     "away": "Neom SC",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.4,
+     "verdict": "win",
+     "score": [
+      4,
+      2
+     ]
+    },
+    {
+     "home": "Al-Fateh",
+     "away": "Al-Kholood",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.42,
+     "verdict": "win",
+     "score": [
+      1,
+      2
+     ]
+    },
+    {
+     "home": "Atromitos Athinon",
+     "away": "AEK Athens",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.19,
+     "verdict": "win",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Al-Riyadh",
+     "away": "Al-Ittihad",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.15,
+     "verdict": "win",
+     "score": [
+      0,
+      2
+     ]
+    },
+    {
+     "home": "CD Castellon",
+     "away": "Albacete Balompie",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.16,
+     "verdict": "win",
+     "score": [
+      3,
+      1
+     ]
+    },
+    {
+     "home": "Crystal Palace",
+     "away": "Sunderland AFC",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.32,
+     "verdict": "win",
+     "score": [
+      1,
+      0
+     ]
+    },
+    {
+     "home": "Granada",
+     "away": "Athletic Bilbao",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.2,
+     "verdict": "win",
+     "score": [
+      0,
+      6
+     ]
+    },
+    {
+     "home": "Liverpool",
+     "away": "Bournemouth",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.32,
+     "verdict": "win",
+     "score": [
+      4,
+      2
+     ]
+    },
+    {
+     "home": "FC Andorra",
+     "away": "Tenerife CD",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.31,
+     "verdict": "loss",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Napoli",
+     "away": "Fiorentina",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.22,
+     "verdict": "win",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Cadiz",
+     "away": "Sporting Gijon",
+     "market": "10",
+     "selection": "Home or Draw",
+     "line": null,
+     "odds": 1.47,
+     "verdict": "loss",
+     "score": [
+      2,
+      4
+     ]
+    },
+    {
+     "home": "Girona",
+     "away": "Alaves",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.3,
+     "verdict": "win",
+     "score": [
+      0,
+      3
+     ]
+    },
+    {
+     "home": "Crewe Alexandra",
+     "away": "Salford City",
+     "market": "10",
+     "selection": "Home or Away",
+     "line": null,
+     "odds": 1.27,
+     "verdict": "loss",
+     "score": [
+      1,
+      1
+     ]
+    },
+    {
+     "home": "Al-Fayha",
+     "away": "Al Nassr Club",
+     "market": "10",
+     "selection": "Draw or Away",
+     "line": null,
+     "odds": 1.09,
+     "verdict": "win",
+     "score": [
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  {
    "code": "QGCAQZ",
    "algo": "dna3",
    "date": "2026-12-13",
@@ -1793,6 +1999,15 @@
    "unknown": 0,
    "win_rate": 0.677
   },
+  "mix-dc": {
+   "win": 11,
+   "loss": 4,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.733
+  },
   "dna3": {
    "win": 21,
    "loss": 5,
@@ -1841,31 +2056,31 @@
    "win_rate": 1.0
   },
   "10 Home or Away": {
-   "win": 4,
-   "loss": 2,
-   "push": 0,
-   "pending": 0,
-   "unmatched": 0,
-   "unknown": 0,
-   "win_rate": 0.667
-  },
-  "10 Draw or Away": {
-   "win": 10,
-   "loss": 10,
-   "push": 0,
-   "pending": 0,
-   "unmatched": 0,
-   "unknown": 0,
-   "win_rate": 0.5
-  },
-  "10 Home or Draw": {
-   "win": 13,
+   "win": 7,
    "loss": 4,
    "push": 0,
    "pending": 0,
    "unmatched": 0,
    "unknown": 0,
-   "win_rate": 0.765
+   "win_rate": 0.636
+  },
+  "10 Draw or Away": {
+   "win": 14,
+   "loss": 10,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.583
+  },
+  "10 Home or Draw": {
+   "win": 17,
+   "loss": 6,
+   "push": 0,
+   "pending": 0,
+   "unmatched": 0,
+   "unknown": 0,
+   "win_rate": 0.739
   },
   "20 Over 1.5": {
    "win": 3,

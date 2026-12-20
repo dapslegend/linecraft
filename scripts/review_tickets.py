@@ -134,12 +134,15 @@ def main() -> int:
     tickets_out = []
     for ticket in ledger["tickets"]:
         day = str(ticket["date"])
-        # A ticket can span two matchdays (e.g. Dec 13 + Dec 14), so load both.
-        next_day = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
-        for stamp in (day, next_day):
+        # A ticket can span several matchdays; default to the day and the next.
+        days = [str(x) for x in (ticket.get("dates") or [])]
+        if not days:
+            days = [day, (date.fromisoformat(day) + timedelta(days=1)).isoformat()]
+        events: list[dict] = []
+        for stamp in days:
             if stamp not in cache:
                 cache[stamp] = scoreboards(stamp)
-        events = cache[day] + cache[next_day]
+            events += cache[stamp]
         tally: dict[str, int] = defaultdict(int)
         legs_out = []
         for leg in ticket["legs"]:

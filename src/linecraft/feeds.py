@@ -37,23 +37,34 @@ def _get(url: str, timeout: int = 40) -> Any:
     if not url:
         raise FeedError("feed URL is empty")
     origin = os.environ.get("SPORTY_ORIGIN", "https://www.sportybet.com")
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": UA,
-            "Accept": "application/json, text/plain, */*",
-            "Origin": origin,
-            "Referer": origin + "/ng/",
-        },
-        method="GET",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
-            return json.loads(resp.read().decode())
-    except urllib.error.HTTPError as exc:
-        raise FeedError(f"HTTP {exc.code} for {url}") from exc
-    except urllib.error.URLError as exc:
-        raise FeedError(f"network error for {url}: {exc.reason}") from exc
+    region = os.environ.get("SPORTY_REGION", "ng")
+    last: Exception | None = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": UA,
+                "Accept": "application/json, text/plain, */*",
+                "Current-Country": region.upper(),
+                "Origin": origin,
+                "Referer": origin + f"/{region}/",
+            },
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as exc:
+            last = exc
+            # Sporty answers bursts with 403 (not just 429); pace and retry.
+            if exc.code in (403, 429, 500, 502, 503):
+                time.sleep(3.0 * (attempt + 1))
+                continue
+            raise FeedError(f"HTTP {exc.code} for {url}") from exc
+        except urllib.error.URLError as exc:
+            last = exc
+            time.sleep(2.0 * (attempt + 1))
+    raise FeedError(f"network error for {url}: {getattr(last, 'reason', last)}")
 
 
 def sporty_urls() -> dict[str, str]:

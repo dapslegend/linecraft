@@ -18,7 +18,8 @@ from difflib import SequenceMatcher
 from typing import Any
 
 TOTALS_MARKET = "18"  # Sporty Over/Under
-FIRST_HALF_MARKET = "68"  # Sporty 1st Half Over/Under
+FIRST_HALF_MARKET = "68"  # Sporty 1st Half Over/Under (not used: never backtested)
+MIN_ODDS = 1.10  # a shorter leg adds risk, not odds
 MIN_GAMES = 4  # do not decide from a tiny sample
 OVER_RATE_MIN = 0.8  # both teams need 4+ of 5 matches over the line
 UNDER_RATE_MIN = 0.6  # both teams need 3+ of 5 matches under the line
@@ -797,6 +798,7 @@ def best_per_game(
         best = None
         goals_best = None
         dc_best = None
+        team_pick = None  # (ev, candidate) across home/away team-goal lines
         forced = None
         forced_best = None
         if force:
@@ -805,7 +807,9 @@ def best_per_game(
             if not isinstance(market, dict):
                 continue
             mid = str(market.get("id") or market.get("marketId") or "")
-            if mid not in (TOTALS_MARKET, "10", "19", "20", FIRST_HALF_MARKET):
+            # Market 68 (1st-half lines) is deliberately excluded: it was never
+            # backtested and its two settled legs both lost.
+            if mid not in (TOTALS_MARKET, "10", "19", "20"):
                 continue
             line = _line(str(market.get("specifier") or ""))
             if mid == TOTALS_MARKET and line not in lines:
@@ -845,6 +849,10 @@ def best_per_game(
                     )
                     observed = {"home or draw": unbeaten_h, "draw or away": unbeaten_a, "home or away": 1 - draws}[desc]
                     if observed < 0.60:
+                        continue
+                    # Home or Away dies on a draw (Crewe 1-1 Salford), so it
+                    # is never taken in a draw-prone match.
+                    if desc == "home or away" and draws >= 0.25:
                         continue
                     p = min(key, observed + 0.10, 0.90)
                     label = desc.title()
@@ -889,12 +897,16 @@ def best_per_game(
                         odds = float(outcome.get("odds") or 0)
                         market_p = implied.get(id(outcome), 0.0) / overround
                         blended = 0.5 * p + 0.5 * market_p
-                        if odds > 1.0:
-                            # Rank by expected value so a 2.5 line with real
-                            # support beats a 1.5 line at a tiny price.
-                            cand = (blended * odds, label, str(outcome.get("id") or ""), odds, p, 0.0, 0.0, blended * odds - 1, line, mid)
-                            if cand[2] and (best is None or cand[0] > best[0]):
-                                best = cand
+                        if odds >= MIN_ODDS:
+                            # The stored probability is the blended one: a leg
+                            # the market prices at 4.00 cannot be reported as
+                            # 0.70 and sneak past min_p.
+                            ev = blended * odds
+                            cand = (blended, label, str(outcome.get("id") or ""), odds, blended, 0.0, 0.0, ev - 1, line, mid)
+                            # Rank the lines of this game by expected value so a
+                            # high scorer takes the higher Over line it supports.
+                            if cand[2] and (team_pick is None or ev > team_pick[0]):
+                                team_pick = (ev, cand)
                             if forced and cand[2] and label.lower().startswith(forced.lower()) and (forced_best is None or cand[0] > forced_best[0]):
                                 forced_best = cand
                         continue
@@ -905,7 +917,7 @@ def best_per_game(
                     odds = float(outcome.get("odds"))
                 except (TypeError, ValueError):
                     continue
-                if odds <= 1.0:
+                if odds < MIN_ODDS:
                     continue
                 if mid == TOTALS_MARKET:
                     hit = lambda t: t > line if side == "Over" else t < line
@@ -937,7 +949,17 @@ def best_per_game(
                 rank = p if rank_by == "probability" else score
                 if best is None or rank > best[0]:
                     best = (rank, label, str(oid), odds, p, form_rate, h2h_rate, edge, line, mid)
+        if team_pick is not None:
+            # Goals are the default; a total or DC only wins when it is more
+            # likely than the best supported team-goals line.
+            candidate = team_pick[1]
+            if best is None or candidate[0] > best[0]:
+                best = candidate
         if rank_by == "goals_first":
+            if team_pick is not None:
+                candidate = team_pick[1]
+                if goals_best is None or candidate[4] > goals_best[4]:
+                    goals_best = candidate
             if goals_best and dc_best:
                 # The user's rule: goals are the default, but if the win/draw
                 # alternative pays more, take it.

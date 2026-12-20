@@ -40,6 +40,18 @@ PYTHONPATH=src python3 -m linecraft --config config.example.json
 
 A researched keep is not booked unless it still matches a live grid outcome id. Share odds are always strings. An Under is dropped unless both teams are confirmed low scoring, well defended, or weak in attack. An Over is dropped unless both teams' sourced scoring rates clear that line. Grok decides Home, Away, Draw, or double chance. Expected goals are context, not the decision. A Draw, Home or Draw, Draw or Away, or Home or Away needs both teams at 2 or more draws in their last five finished games. A straight Home or Away does not need that count. Every keep also needs a sourced stake, such as table place, points gap, relegation, promotion, or a cup round. A friendly or a dead rubber is dropped. The default window is 01:00 to midnight in Africa/Lagos, and the share cap is 50 so the slip can be shuffled by hand. One miss kills a full accumulator. A share code is not a sure thing and is not 80%.
 
+## Read a booked share back
+
+Sporty keeps a booked slip server-side. `GET /api/ng/orders/share/{code}` returns every leg with teams, market, line, odds, kick-off, live score and a per-leg `isWinning` flag, so a past ticket can be reconstructed and graded exactly (no fuzzy name matching).
+
+```bash
+PYTHONPATH=src python3 scripts/share_lookup.py Q3SCB0 YT46F9     # print legs + verdicts
+PYTHONPATH=src python3 scripts/share_lookup.py --ledger          # every code in tickets.json
+PYTHONPATH=src python3 scripts/share_lookup.py <code> --import   # write legs/verdicts back to tickets.json
+```
+
+Read-only: it never books or stakes. Sporty answers bursts with HTTP 403, so the tool backs off and retries. Share codes stay readable for about 10 days after the last match starts.
+
 ## Over/under goals from ESPN form
 
 Set `research` to `espn` and `selection` to `totals` to replace Grok with ESPN form research and keep Over/Under goals only. Sporty is still the bookmaker: its market 18 grid supplies outcome ids and odds, and the share code is posted from that grid. ESPN is research only; no keys are needed.

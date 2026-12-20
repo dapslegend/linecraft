@@ -141,6 +141,29 @@
    ]
   },
   {
+   "code": "RHVXB2",
+   "algo": "mix-dc",
+   "date": "2026-12-16",
+   "dates": ["2026-12-16", "2026-12-17"],
+   "legs": [
+    ["Fleetwood Town", "Everton", "10", "Home or Draw", null, 3.50],
+    ["Al-Shabab", "Neom SC", "10", "Home or Draw", null, 1.40],
+    ["Al-Fateh", "Al-Kholood", "10", "Draw or Away", null, 1.42],
+    ["Atromitos Athinon", "AEK Athens", "10", "Home or Away", null, 1.19],
+    ["Al-Riyadh", "Al-Ittihad", "10", "Draw or Away", null, 1.15],
+    ["CD Castellon", "Albacete Balompie", "10", "Home or Draw", null, 1.16],
+    ["Crystal Palace", "Sunderland AFC", "10", "Home or Away", null, 1.32],
+    ["Granada", "Athletic Bilbao", "10", "Draw or Away", null, 1.20],
+    ["Liverpool", "Bournemouth", "10", "Home or Draw", null, 1.32],
+    ["FC Andorra", "Tenerife CD", "10", "Home or Away", null, 1.31],
+    ["Napoli", "Fiorentina", "10", "Home or Draw", null, 1.22],
+    ["Cadiz", "Sporting Gijon", "10", "Home or Draw", null, 1.47],
+    ["Girona", "Alaves", "10", "Home or Away", null, 1.30],
+    ["Crewe Alexandra", "Salford City", "10", "Home or Away", null, 1.27],
+    ["Al-Fayha", "Al Nassr Club", "10", "Draw or Away", null, 1.09]
+   ]
+  },
+  {
    "code": "QGCAQZ",
    "algo": "dna3",
    "date": "2026-12-13",
