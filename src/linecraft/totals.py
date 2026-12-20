@@ -356,6 +356,13 @@ def optimize_subset(
         row for row in ready
         if float(row.get("odds") or 0) > 1.0 and float(row.get("modelP") or 0) > 0.0
     ]
+    # One leg per event, strongest first: a ticket must never repeat a game.
+    unique: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        key = str(row.get("eventId") or id(row))
+        if key not in unique or float(row["modelP"]) > float(unique[key]["modelP"]):
+            unique[key] = row
+    rows = list(unique.values())
     if not rows or min_odds <= 0 or max_odds <= min_odds:
         return []
     bin_size = 0.01
@@ -365,32 +372,39 @@ def optimize_subset(
     floor_min = int(math.ceil(lo_min / bin_size))
     if states < floor_min:
         return []
-    dp = [-math.inf] * (states + 1)
-    parent: list[tuple[int, int] | None] = [None] * (states + 1)
-    dp[0] = 0.0
-    for index, row in enumerate(rows):
-        step = max(1, int(round(math.log(float(row["odds"])) / bin_size)))
-        gain = math.log(float(row["modelP"]))
-        prev = dp[:]  # snapshot: this row can be used at most once
-        for state in range(states, step - 1, -1):
-            if prev[state - step] == -math.inf:
-                continue
-            candidate = prev[state - step] + gain
-            if candidate > dp[state] + 1e-12:
-                dp[state] = candidate
-                parent[state] = (index, state - step)
+    steps = [max(1, int(round(math.log(float(row["odds"])) / bin_size))) for row in rows]
+    gains = [math.log(float(row["modelP"])) for row in rows]
+    # Layer the DP and remember every take. A shared parent array can point
+    # back at the same row after it has been overwritten, which once booked
+    # one match thirty times; the take matrix cannot.
+    neg = -math.inf
+    layers = [[neg] * (states + 1) for _ in range(len(rows) + 1)]
+    take = [[False] * (states + 1) for _ in rows]
+    layers[0][0] = 0.0
+    for index in range(len(rows)):
+        prev, cur = layers[index], layers[index + 1]
+        step, gain = steps[index], gains[index]
+        for state in range(states + 1):
+            best = prev[state]
+            if state >= step and prev[state - step] != neg:
+                candidate = prev[state - step] + gain
+                if candidate > best + 1e-12:
+                    best = candidate
+                    take[index][state] = True
+            cur[state] = best
+    final = layers[-1]
     best = -1
     for state in range(floor_min, states + 1):
-        if dp[state] != -math.inf and (best < 0 or dp[state] > dp[best] + 1e-12):
+        if final[state] != neg and (best < 0 or final[state] > final[best] + 1e-12):
             best = state
     if best < 0:
         return []
     picked: list[int] = []
     state = best
-    while parent[state] is not None:
-        index, previous = parent[state]
-        picked.append(index)
-        state = previous
+    for index in range(len(rows) - 1, -1, -1):
+        if take[index][state]:
+            picked.append(index)
+            state -= steps[index]
     picked.reverse()
 
     def product(indices: list[int]) -> float:

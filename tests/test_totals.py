@@ -191,6 +191,36 @@ class OptimizeSubsetTests(unittest.TestCase):
         rows = [{"odds": 1.5, "modelP": 0.9}]
         self.assertEqual(totals.optimize_subset(rows, 10.0, 20.0), [])
 
+    def test_never_repeats_an_event(self) -> None:
+        # This exact pool made the old parent-chain DP pick one row twice
+        # (5 legs, 4 unique), which booked one match 37 times.
+        rows = [
+            {"eventId": "e0", "odds": 1.981767, "modelP": 0.854606},
+            {"eventId": "e1", "odds": 1.372936, "modelP": 0.93388},
+            {"eventId": "e2", "odds": 1.319842, "modelP": 0.621793},
+            {"eventId": "e3", "odds": 1.667709, "modelP": 0.524944},
+            {"eventId": "e4", "odds": 1.103657, "modelP": 0.677733},
+            {"eventId": "e5", "odds": 1.838483, "modelP": 0.851936},
+            {"eventId": "e6", "odds": 1.89289, "modelP": 0.543138},
+            {"eventId": "e7", "odds": 1.232877, "modelP": 0.519932},
+            {"eventId": "e8", "odds": 1.858421, "modelP": 0.706211},
+            {"eventId": "e9", "odds": 1.218094, "modelP": 0.605487},
+            {"eventId": "e10", "odds": 1.897536, "modelP": 0.620446},
+            {"eventId": "e11", "odds": 1.727796, "modelP": 0.585466},
+            {"eventId": "e12", "odds": 1.690508, "modelP": 0.547522},
+            {"eventId": "e13", "odds": 1.797377, "modelP": 0.581209},
+            {"eventId": "e14", "odds": 1.50337, "modelP": 0.804495},
+            {"eventId": "e15", "odds": 1.45122, "modelP": 0.53669},
+            {"eventId": "e16", "odds": 1.860458, "modelP": 0.883486},
+            {"eventId": "e17", "odds": 1.895249, "modelP": 0.723686},
+            {"eventId": "e18", "odds": 1.862067, "modelP": 0.915973},
+            {"eventId": "e19", "odds": 1.57087, "modelP": 0.921014},
+        ]
+        chosen = totals.optimize_subset(rows, 14.429817225872855, 26.921638367628834)
+        ids = [row["eventId"] for row in chosen]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(14.429817225872855 <= totals.product_of(chosen) <= 26.921638367628834)
+
     def test_ignores_rows_without_a_price_or_probability(self) -> None:
         rows = [{"odds": 3.0, "modelP": 0.9}, {"odds": 3.0, "modelP": 0}, {"odds": 1.0, "modelP": 0.9}]
         chosen = totals.optimize_subset(rows, 2.5, 3.5)
