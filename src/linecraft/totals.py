@@ -338,6 +338,93 @@ def select_target(ready: list[dict[str, Any]], target: float, cap: int) -> list[
     return chosen
 
 
+def optimize_subset(
+    ready: list[dict[str, Any]],
+    min_odds: float,
+    max_odds: float,
+    cap: int = 0,
+) -> list[dict[str, Any]]:
+    """Subset of legs that maximizes all-win probability inside an odds band.
+
+    This is the rational construction for a high-odds accumulator: for a
+    fixed combined-odds target, pick the combination whose product of model
+    probabilities is highest (exact 0/1 knapsack in log space, 0.01 bins).
+    Returns [] when the band cannot be reached or the discretized optimum
+    does not land inside the band after rounding.
+    """
+    rows = [
+        row for row in ready
+        if float(row.get("odds") or 0) > 1.0 and float(row.get("modelP") or 0) > 0.0
+    ]
+    if not rows or min_odds <= 0 or max_odds <= min_odds:
+        return []
+    bin_size = 0.01
+    lo_min = math.log(min_odds)
+    lo_max = math.log(max_odds)
+    states = int(round(lo_max / bin_size))
+    floor_min = int(math.ceil(lo_min / bin_size))
+    if states < floor_min:
+        return []
+    dp = [-math.inf] * (states + 1)
+    parent: list[tuple[int, int] | None] = [None] * (states + 1)
+    dp[0] = 0.0
+    for index, row in enumerate(rows):
+        step = max(1, int(round(math.log(float(row["odds"])) / bin_size)))
+        gain = math.log(float(row["modelP"]))
+        prev = dp[:]  # snapshot: this row can be used at most once
+        for state in range(states, step - 1, -1):
+            if prev[state - step] == -math.inf:
+                continue
+            candidate = prev[state - step] + gain
+            if candidate > dp[state] + 1e-12:
+                dp[state] = candidate
+                parent[state] = (index, state - step)
+    best = -1
+    for state in range(floor_min, states + 1):
+        if dp[state] != -math.inf and (best < 0 or dp[state] > dp[best] + 1e-12):
+            best = state
+    if best < 0:
+        return []
+    picked: list[int] = []
+    state = best
+    while parent[state] is not None:
+        index, previous = parent[state]
+        picked.append(index)
+        state = previous
+    picked.reverse()
+
+    def product(indices: list[int]) -> float:
+        value = 1.0
+        for i in indices:
+            value *= float(rows[i]["odds"])
+        return value
+
+    # Bin rounding can push the reconstructed product outside the band.
+    while picked and product(picked) > max_odds:
+        picked.remove(min(picked, key=lambda i: float(rows[i].get("modelP") or 0)))
+    remaining = [i for i in range(len(rows)) if i not in picked]
+    while picked and product(picked) < min_odds and remaining:
+        i = max(remaining, key=lambda k: float(rows[k].get("modelP") or 0))
+        picked.append(i)
+        remaining.remove(i)
+    if not picked or not (min_odds <= product(picked) <= max_odds):
+        return []
+    chosen = [rows[i] for i in picked]
+    if cap and len(chosen) > cap:
+        chosen = sorted(chosen, key=lambda row: float(row.get("modelP") or 0), reverse=True)[:cap]
+        if not (min_odds <= product_of(chosen) <= max_odds):
+            return []
+    return chosen
+
+
+def product_of(rows: list[dict[str, Any]]) -> float:
+    """Combined decimal odds of a slip."""
+    value = 1.0
+    for row in rows:
+        value *= float(row.get("odds") or 1.0)
+    return value
+
+
 def _poisson(lam: float, k: int) -> float:
     return math.exp(-lam) * lam ** k / math.factorial(k)
 

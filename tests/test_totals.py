@@ -165,6 +165,38 @@ class TargetOddsTests(unittest.TestCase):
         self.assertIsNone(totals.target_decide(low, low))
 
 
+class OptimizeSubsetTests(unittest.TestCase):
+    def test_takes_the_higher_probability_combination(self) -> None:
+        rows = [
+            {"odds": 2.0, "modelP": 0.60},
+            {"odds": 2.0, "modelP": 0.55},
+            {"odds": 4.0, "modelP": 0.35},
+        ]
+        # Two 2.0 legs win 0.33 of the time; the single 4.0 leg wins 0.35.
+        chosen = totals.optimize_subset(rows, 4.0, 4.2)
+        self.assertEqual([row["modelP"] for row in chosen], [0.35])
+
+    def test_each_leg_is_used_at_most_once(self) -> None:
+        rows = [{"odds": 2.0, "modelP": 0.6}]
+        self.assertEqual(totals.optimize_subset(rows, 3.9, 4.1), [])
+
+    def test_respects_the_upper_bound(self) -> None:
+        rows = [{"odds": 3.0, "modelP": 0.9}, {"odds": 2.0, "modelP": 0.8}]
+        self.assertEqual(totals.optimize_subset(rows, 5.0, 5.5), [])
+        chosen = totals.optimize_subset(rows, 5.5, 6.5)
+        self.assertEqual(len(chosen), 2)
+        self.assertAlmostEqual(totals.product_of(chosen), 6.0)
+
+    def test_unreachable_band_returns_empty(self) -> None:
+        rows = [{"odds": 1.5, "modelP": 0.9}]
+        self.assertEqual(totals.optimize_subset(rows, 10.0, 20.0), [])
+
+    def test_ignores_rows_without_a_price_or_probability(self) -> None:
+        rows = [{"odds": 3.0, "modelP": 0.9}, {"odds": 3.0, "modelP": 0}, {"odds": 1.0, "modelP": 0.9}]
+        chosen = totals.optimize_subset(rows, 2.5, 3.5)
+        self.assertEqual(len(chosen), 1)
+
+
 class DnaTests(unittest.TestCase):
     def _stats(self, pairs):
         games = [{"gf": gf, "ga": ga, "total": gf + ga, "date": "2026-12-01"} for gf, ga in pairs]

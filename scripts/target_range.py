@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-p", type=float, default=0.70, help="every leg must be at least this likely")
     parser.add_argument("--all", action="store_true", help="take every qualifying game; ignore the odds target")
     parser.add_argument("--rank", choices=["probability", "goals_first"], default="goals_first", help="how to choose a game's outcome")
-    parser.add_argument("--objective", choices=["greedy", "prob_opt"], default="greedy", help="greedy = surest legs first; prob_opt = max win probability per unit of odds")
+    parser.add_argument("--objective", choices=["greedy", "prob_opt"], default="prob_opt", help="prob_opt (default) = exact subset with the highest win probability inside the odds range; greedy = surest legs first")
     parser.add_argument("--split", type=int, default=1, help="book the chosen legs as N separate tickets")
     parser.add_argument("--split-by", choices=["certainty", "market"], default="certainty", help="certainty = SURE vs NOT SO SURE halves; market = round-robin by market type")
     parser.add_argument("--force", help="Override a game's pick, comma list of Team=Selection (e.g. 'Aston Villa=Under 2.5'); the global line policy still applies")
@@ -73,40 +73,52 @@ def main(argv: list[str] | None = None) -> int:
         print("NO_PICKS")
         return 3
 
-    if args.objective == "prob_opt":
-        # Maximize the product of win chances for the odds we accept: each leg
-        # is ranked by probability per unit of odds (log p / log odds).
-        def density(row: dict) -> float:
-            p = max(float(row.get("modelP") or 1e-9), 1e-9)
-            o = max(float(row["odds"]), 1.0001)
-            return math.log(p) / math.log(o)
-
-        pool = sorted(ready, key=density, reverse=True)
-    else:
-        pool = sorted(ready, key=lambda row: float(row.get("modelP") or 0), reverse=True)
-    chosen: list[dict] = []
-    product = 1.0
-    for row in pool:
-        if not args.all and product >= args.min:
-            break
-        chosen.append(row)
-        product *= float(row["odds"])
-    if args.objective == "greedy" and not args.all and product > args.max and chosen:
-        base = product / float(chosen.pop()["odds"])
-        picked_ids = {r["eventId"] for r in chosen}
-        for row in pool:
-            if row["eventId"] in picked_ids:
-                continue
-            candidate = base * float(row["odds"])
-            if args.min <= candidate <= args.max:
-                chosen.append(row)
-                product = candidate
-                break
-
     # Respect the configured leg cap (best-ranked legs are first).
     cap = int(config.get("max_legs") or 50)
     if args.top:
         cap = min(cap, args.top)
+
+    if args.objective == "prob_opt":
+        if not args.all:
+            chosen = totals.optimize_subset(ready, args.min, args.max, cap)
+            if not chosen:
+                print(f"NO_SUBSET (want {args.min:,.0f}-{args.max:,.0f}); not booking")
+                return 4
+            chosen.sort(key=lambda row: float(row.get("modelP") or 0), reverse=True)
+            product = totals.product_of(chosen)
+        else:
+            # --all keeps every qualifying game; density order only decides
+            # the display/split order.
+            def density(row: dict) -> float:
+                p = max(float(row.get("modelP") or 1e-9), 1e-9)
+                o = max(float(row["odds"]), 1.0001)
+                return math.log(p) / math.log(o)
+
+            chosen, product = [], 1.0
+            for row in sorted(ready, key=density, reverse=True):
+                chosen.append(row)
+                product *= float(row["odds"])
+    else:
+        pool = sorted(ready, key=lambda row: float(row.get("modelP") or 0), reverse=True)
+        chosen = []
+        product = 1.0
+        for row in pool:
+            if not args.all and product >= args.min:
+                break
+            chosen.append(row)
+            product *= float(row["odds"])
+        if not args.all and product > args.max and chosen:
+            base = product / float(chosen.pop()["odds"])
+            picked_ids = {r["eventId"] for r in chosen}
+            for row in pool:
+                if row["eventId"] in picked_ids:
+                    continue
+                candidate = base * float(row["odds"])
+                if args.min <= candidate <= args.max:
+                    chosen.append(row)
+                    product = candidate
+                    break
+
     if len(chosen) > cap:
         chosen = chosen[:cap]
         product = 1.0
