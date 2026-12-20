@@ -400,6 +400,25 @@ class Dna3TicketTests(unittest.TestCase):
         self.assertEqual(keeps, [])
         self.assertEqual(ready, [])
 
+    def test_home_or_away_is_never_booked(self) -> None:
+        # A decisive profile asks for Home or Away, but that DC dies on a
+        # draw (67.5% in booked legs vs 75.8% Home or Draw). With nothing
+        # else on the grid the game is skipped, not booked.
+        row = self._row([(2, 1), (1, 2)] * 5, [(1, 0), (2, 1), (0, 1), (1, 2), (1, 0)] * 2)
+        spec, rule = totals.dna3_decide(row["home_stats"], row["away_stats"])
+        self.assertEqual((spec, rule), ("dc_12", "safe-decisive-dc"))
+        board = self._board([{
+            "id": "10",
+            "specifier": "",
+            "outcomes": [
+                {"id": "13", "desc": "Home or Away", "odds": "1.40"},
+            ],
+        }])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.dna3_ticket([], board)
+        self.assertEqual(keeps, [])
+        self.assertEqual(ready, [])
+
     def test_team_goals_cover_odds_filter_falls_back_to_dc(self) -> None:
         # Home scored 2+ in 7/10 and away conceded 2+ in 6/10, so the tree
         # asks for home Over 1.5. The opponent's DC cover is 2.80 (>2.60):
@@ -494,6 +513,7 @@ class BestPerGameTests(unittest.TestCase):
             "outcomes": [
                 {"id": "11", "desc": "Home or Draw", "odds": "1.50"},
                 {"id": "12", "desc": "Draw or Away", "odds": "2.00"},
+                {"id": "13", "desc": "Home or Away", "odds": "1.40"},
             ],
         }]
         board = [{
@@ -515,6 +535,26 @@ class BestPerGameTests(unittest.TestCase):
             keeps, ready = totals.best_per_game([], board, rank_by="probability")
         self.assertEqual(len(ready), 1)
         self.assertEqual(ready[0]["selection"], "Draw or Away")
+
+    def test_home_or_away_is_never_selected(self) -> None:
+        # Decisive profile (few draws) with only Home or Away priced: the old
+        # rule took it below 25% draws, but it is the only draw-fatal DC.
+        row = self._row([(2, 1), (1, 2)] * 5, [(1, 0), (2, 1), (0, 1), (1, 2), (1, 0)] * 2)
+        board = [{
+            "eventId": "sr:match:1",
+            "sport": "Football",
+            "home": "Alpha",
+            "away": "Beta",
+            "markets": [{
+                "id": "10",
+                "specifier": "",
+                "outcomes": [{"id": "13", "desc": "Home or Away", "odds": "1.40"}],
+            }],
+        }]
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(keeps, [])
+        self.assertEqual(ready, [])
 
 
 class RatingTests(unittest.TestCase):

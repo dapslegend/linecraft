@@ -243,6 +243,9 @@ class BookTests(unittest.TestCase):
         self.assertFalse(selection_policy_ok("68", "Under 2.5", "total=2.5"))
         self.assertFalse(selection_policy_ok("20", "Over 2.5"))
         self.assertFalse(selection_policy_ok("", "Over 4.5"))
+        self.assertFalse(selection_policy_ok("10", "Home or Away"))
+        self.assertTrue(selection_policy_ok("10", "Home or Draw"))
+        self.assertTrue(selection_policy_ok("10", "Draw or Away"))
 
     def test_result_needs_a_double_expected_goals_gap(self) -> None:
         close = "Home xG 1.40 and away xG 1.43. Both sides are in the same band."

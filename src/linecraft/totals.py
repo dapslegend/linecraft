@@ -60,6 +60,8 @@ def selection_allowed(market_id: str, side: str, line: float | None) -> bool:
     if mid == TOTALS_MARKET:
         return False  # a totals market needs an Over/Under side
     if mid == "10":
+        if "home or away" in text:
+            return False  # draw-fatal DC; prefer goals or a draw-covering DC
         return text in ("home", "away", "draw") or " or " in text or "draw" in text
     return True
 
@@ -864,9 +866,11 @@ def best_per_game(
                         continue
                     if desc == "draw or away" and (draws < 0.30 or unbeaten_a <= unbeaten_h):
                         continue
-                    # Home or Away dies on a draw (Crewe 1-1 Salford), so it
-                    # is never taken in a draw-prone match.
-                    if desc == "home or away" and draws >= 0.25:
+                    # Home or Away is the only DC that dies on a draw, and it
+                    # hit 67.5% in booked legs against 75.8% for Home or Draw.
+                    # Never take it: a game without supported goals or a
+                    # draw-covering DC is skipped instead.
+                    if desc == "home or away":
                         continue
                     p = min(key, observed + 0.10, 0.90)
                     label = {"home or draw": "Home or Draw", "home or away": "Home or Away", "draw or away": "Draw or Away"}[desc]
@@ -1394,8 +1398,10 @@ def dna3_ticket(
                 # Same 70% observed-unbeaten bar as best_per_game: a DC is a
                 # fallback only and never rides on a weak record.
                 return False
-            if want == "dc_12" and draw_guard:
-                # Home or Away dies on the draw this match is prone to.
+            if want == "dc_12":
+                # Home or Away dies on a draw and hit only 67.5% in booked
+                # legs. Never take it; try a supported goal or a draw-covering
+                # DC instead, otherwise skip the game.
                 return False
             if want in ("home_team15", "away_team15") and draw_guard:
                 # A 1-1 kills team goals; draw-prone games take a DC instead.
