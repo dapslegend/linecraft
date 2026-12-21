@@ -6562,6 +6562,298 @@
    "state": "OPEN"
   },
   {
+   "code": "MVQH9H",
+   "algo": "target_range:goals_first:prob_opt",
+   "date": "2026-12-21",
+   "legs": [
+    [
+     "Sporting",
+     "Estoril Praia",
+     "18",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "Club Brugge",
+     "Royal Charleroi SC",
+     "18",
+     "Over",
+     1.5,
+     1.11
+    ],
+    [
+     "Rio Ave FC",
+     "Benfica",
+     "20",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "Chelsea",
+     "Aston Villa",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Coventry City",
+     "Chelsea",
+     "18",
+     "Over",
+     1.5,
+     1.15
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "RSC Anderlecht",
+     "St. Truidense VV",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Ipswich Town",
+     "Brentford",
+     "18",
+     "Over",
+     1.5,
+     1.18
+    ],
+    [
+     "Athletic Bilbao",
+     "Betis",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Cardiff City",
+     "Millwall FC",
+     "18",
+     "Over",
+     1.5,
+     1.14
+    ],
+    [
+     "Standard Liege",
+     "Union Gilloise",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "FC Famalicao",
+     "Porto",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Man Utd",
+     "Nottingham Forest",
+     "18",
+     "Over",
+     1.5,
+     1.21
+    ],
+    [
+     "Cheltenham Town",
+     "Port Vale",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Mantova 1911",
+     "Calcio Padova",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "US Avellino",
+     "Juve Stabia",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "US Cremonese",
+     "Ascoli Calcio 1898",
+     "18",
+     "Over",
+     1.5,
+     1.22
+    ],
+    [
+     "US Catanzaro",
+     "Empoli",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Queens Park Rangers",
+     "Bristol City",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Rotherham United",
+     "Rochdale AFC",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Olympiacos",
+     "AEK Athens",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Charlton Athletic",
+     "Southampton",
+     "18",
+     "Over",
+     1.5,
+     1.22
+    ],
+    [
+     "Virtus Entella",
+     "Benevento Calcio",
+     "18",
+     "Over",
+     1.5,
+     1.35
+    ],
+    [
+     "Shrewsbury Town",
+     "Swindon Town",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Fleetwood Town",
+     "Crewe Alexandra",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Burton Albion",
+     "Sheffield Wednesday",
+     "18",
+     "Over",
+     1.5,
+     1.22
+    ],
+    [
+     "Gent",
+     "Royal Antwerp FC",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Tranmere Rovers FC",
+     "Accrington Stanley",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Modena FC",
+     "Palermo FC",
+     "18",
+     "Over",
+     1.5,
+     1.24
+    ],
+    [
+     "Trabzonspor",
+     "Kocaelispor",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Santa Clara Azores",
+     "Estrela Amadora",
+     "18",
+     "Over",
+     1.5,
+     1.33
+    ],
+    [
+     "Bengaluru FC",
+     "Punjab FC",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "RAAL La Louviere",
+     "KV Waasland-Beveren",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Mumbai City",
+     "Inter Kashi FC",
+     "18",
+     "Over",
+     1.5,
+     1.29
+    ],
+    [
+     "Bradford City FC",
+     "Stockport County FC",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ]
+   ],
+   "reconstructed": true,
+   "tally": {
+    "pending": 35
+   },
+   "state": "OPEN"
+  },
+  {
    "code": "QYYTSQ",
    "algo": "target_range:goals_first:all",
    "date": "2026-12-21",
