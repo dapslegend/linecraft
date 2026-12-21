@@ -6560,6 +6560,82 @@
     "pending": 43
    },
    "state": "OPEN"
+  },
+  {
+   "code": "QYYTSQ",
+   "algo": "target_range:goals_first:all",
+   "date": "2026-12-21",
+   "legs": [
+    [
+     "FC Famalicao",
+     "Porto",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Chelsea",
+     "Aston Villa",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Athletic Bilbao",
+     "Betis",
+     "18",
+     "Over",
+     1.5,
+     1.19
+    ],
+    [
+     "Rio Ave FC",
+     "Benfica",
+     "20",
+     "Over",
+     1.5,
+     1.16
+    ],
+    [
+     "Mumbai City",
+     "Inter Kashi FC",
+     "18",
+     "Over",
+     1.5,
+     1.29
+    ],
+    [
+     "Trabzonspor",
+     "Kocaelispor",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "RC Celta Fortuna",
+     "Club Deportivo Eldense",
+     "18",
+     "Over",
+     1.5,
+     1.27
+    ],
+    [
+     "Al-Ittihad Club",
+     "Al-Shabab FC (SA)",
+     "18",
+     "Over",
+     1.5,
+     1.16
+    ]
+   ],
+   "reconstructed": true,
+   "tally": {
+    "pending": 8
+   },
+   "state": "OPEN"
   }
  ]
 }
