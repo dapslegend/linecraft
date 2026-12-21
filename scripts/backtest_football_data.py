@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import math
 import sys
 import urllib.request
 from collections import defaultdict
@@ -96,6 +97,9 @@ def main(argv: list[str] | None = None) -> int:
     over15_base = [0, 0]
     over15_thresholds = (0.70, 0.80, 0.90)
     over15_buckets = {threshold: [0, 0] for threshold in over15_thresholds}
+    # Model calibration for the Over 1.5 gate: raw last-five Poisson against
+    # the live observed+0.10 (0.90) cap, on the 80%+ form bucket only.
+    cal = {"n": 0, "hits": 0, "raw": 0.0, "capped": 0.0, "brier_raw": 0.0, "brier_capped": 0.0}
 
     def record(rule: str, won: bool, price: float) -> None:
         bucket = buckets[rule]
@@ -137,6 +141,20 @@ def main(argv: list[str] | None = None) -> int:
                 if over15_rate >= threshold:
                     over15_buckets[threshold][0] += 1
                     over15_buckets[threshold][1] += 1 if total > 1.5 else 0
+            if over15_rate >= 0.80:
+                recent = home_hist[:5] + away_hist[:5]
+                lam = sum(sum(g) for g in recent) / len(recent)
+                raw = 1.0 - sum(
+                    math.exp(-lam) * lam ** k / math.factorial(k) for k in range(2)
+                )
+                capped = min(raw, over15_rate + 0.10, 0.90)
+                won = 1.0 if total > 1.5 else 0.0
+                cal["n"] += 1
+                cal["hits"] += int(won)
+                cal["raw"] += raw
+                cal["capped"] += capped
+                cal["brier_raw"] += (raw - won) ** 2
+                cal["brier_capped"] += (capped - won) ** 2
             draw_rate = sum(1 for g in home_hist + away_hist if g[0] == g[1]) / n
             if match["ml"]:
                 for t in (0.60, 0.70, 0.75, 0.80):
@@ -171,6 +189,14 @@ def main(argv: list[str] | None = None) -> int:
     for threshold in over15_thresholds:
         n_picks, hits = over15_buckets[threshold]
         print(f"over1.5 rate>={threshold:.2f} (last 10): {hits}/{n_picks} = {hits / max(1, n_picks):.1%}")
+    if cal["n"]:
+        n = cal["n"]
+        print("\nOVER 1.5 MODEL CALIBRATION (80%+ form bucket, last-five Poisson)")
+        print(
+            f"n={n} hit={cal['hits'] / n:.1%} raw_p={cal['raw'] / n:.3f} "
+            f"capped_p={cal['capped'] / n:.3f} brier_raw={cal['brier_raw'] / n:.4f} "
+            f"brier_capped={cal['brier_capped'] / n:.4f}"
+        )
     return 0
 
 

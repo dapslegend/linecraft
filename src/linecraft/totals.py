@@ -850,10 +850,15 @@ def best_per_game(
     rate, team scoring rate, total over/under rate) is measured over the last
     ten games per team so it matches the backtest sample. Only total Over 1.5
     and Under 2.5 survive; Over 2.5, 3.5 and 4.5 are banned, and the
-    1st-half market 68 is never considered. Double chances need a 70%+
-    observed unbeaten rate and are a fallback only: the margin-aware backtest
-    is negative at real DC prices. Recent H2H is a confirmation signal, not a
-    gate: it breaks ties and is reported, so every game still gets a pick.
+    1st-half market 68 is never considered. The Poisson model is capped at
+    the observed ten-game rate plus ten points (and 0.90) before it is
+    blended 50/50 with the de-vigged market price, so a hot last-five scoring
+    run cannot report near-certainty for an ~80% historical bucket. Under 2.5
+    also needs the backtest's 2.2 average-total ceiling. Double chances need
+    a 70%+ observed unbeaten rate and are a fallback only: they are chosen
+    only when no supported goal pick exists. Recent H2H is a confirmation
+    signal, not a gate: it breaks ties and is reported, so every game still
+    gets a pick.
     """
     from linecraft.espn import h2h, research_fixtures
 
@@ -1023,10 +1028,14 @@ def best_per_game(
                         if odds >= MIN_ODDS:
                             # The stored probability is the blended one: a leg
                             # the market prices at 4.00 cannot be reported as
-                            # 0.70 and sneak past min_p.
+                            # 0.70 and sneak past min_p. Score uses the same
+                            # scale as a total (edge + form bonus) so a team
+                            # goal does not lose to a weaker total just
+                            # because its candidate lacked the bonus.
                             ev = blended * odds
-                            team_rank = blended if rank_by == "probability" else ev - 1
-                            cand = (team_rank, label, str(outcome.get("id") or ""), odds, blended, 0.0, 0.0, ev - 1, line, mid)
+                            score = (ev - 1) + 0.25 * observed
+                            team_rank = blended if rank_by == "probability" else score
+                            cand = (team_rank, label, str(outcome.get("id") or ""), odds, blended, observed, 0.0, ev - 1, line, mid)
                             # Rank the lines of this game by expected value so a
                             # high scorer takes the higher Over line it supports.
                             # cand[0] is the same rank the outer loop compares
@@ -1051,16 +1060,24 @@ def best_per_game(
                     form_rate = form_hits / (len(home["games"]) + len(away["games"]))
                     h2h_rate = (sum(1 for t in h2h_totals if hit(t)) / len(h2h_totals)) if h2h_totals else 0.0
                     # Backtest: Under 2.5 is only positive at an 80%+ ten-game
-                    # under rate over the last ten games per team (+6.1% ROI);
-                    # booked legs that cleared only the blended floor hit 57.5%
+                    # under rate with a 2.2 average total (+6.1% ROI); booked
+                    # legs that cleared only the blended floor hit 57.5%
                     # (23/40). Over 1.5 gets the same real-support gate: in the
                     # 8,309-match replay the 80% form bucket hits 79.6% (needs
                     # 1.26 to break even) versus 77.1% overall, so a 1-0/0-0
                     # cannot ride on a high market price alone.
-                    if side == "Under" and form_rate < 0.80:
+                    both = home["games"] + away["games"]
+                    avg_total = sum(int(g["total"]) for g in both) / max(1, len(both))
+                    if side == "Under" and (form_rate < 0.80 or avg_total > 2.2 + 1e-9):
                         continue
                     if side == "Over" and form_rate < 0.80:
                         continue
+                    # Same evidence cap as team goals and double chance: the
+                    # Poisson estimate may not claim more than ten points above
+                    # the observed ten-game rate (and never above 0.90).
+                    # Otherwise a five-goal last-five average reports 0.95
+                    # model support for a bucket that hits about 80%.
+                    p = min(p, form_rate + 0.10, 0.90)
                 else:
                     form_rate = h2h_rate = 0.0
                 # Blend the model with the normalized market price. A leg the
@@ -1075,8 +1092,9 @@ def best_per_game(
                 if forced and label.lower().startswith(forced.lower()) and (forced_best is None or cand[0] > forced_best[0]):
                     forced_best = cand
                 if rank_by == "goals_first":
-                    # Keep the best goals and the best win/draw apart, then
-                    # choose: goals by default, the higher-odds side otherwise.
+                    # Keep the best supported goal pick and the best win/draw
+                    # fallback apart. Goals always come first; a double chance
+                    # is used only when no goal pick is verified.
                     if mid == "10":
                         if dc_best is None or p > dc_best[4]:
                             dc_best = cand
@@ -1097,12 +1115,10 @@ def best_per_game(
                 candidate = team_pick[1]
                 if goals_best is None or candidate[4] > goals_best[4]:
                     goals_best = candidate
-            if goals_best and dc_best:
-                # The user's rule: goals are the default, but if the win/draw
-                # alternative pays more, take it.
-                best = goals_best if goals_best[3] >= dc_best[3] else dc_best
-            else:
-                best = goals_best or dc_best
+            # Goals are the default whenever any supported goal pick exists.
+            # Double chance is a fallback only: the margin-aware backtest is
+            # negative at real DC prices, so higher DC odds alone never win.
+            best = goals_best or dc_best
         if forced_best is not None:
             # The user asked for this game's pick explicitly, so take it.
             best = forced_best

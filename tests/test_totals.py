@@ -568,6 +568,109 @@ class BestPerGameTests(unittest.TestCase):
             keeps, ready = totals.best_per_game([], board, rank_by="probability")
         self.assertEqual(ready, [])
 
+    def test_total_over_1_5_probability_is_capped_by_observed_form(self) -> None:
+        # Both sides hit Over 1.5 in 8/10 (80% form) but their last five
+        # average five goals, so raw Poisson says 0.96. The model may not
+        # claim more than ten points above the observed rate (0.90), and the
+        # reported probability is still the 50/50 blend with the market.
+        row = self._row([(3, 2)] * 8 + [(0, 0)] * 2, [(3, 2)] * 8 + [(0, 0)] * 2)
+        board = self._board([
+            {"id": "7", "desc": "Over 1.5", "odds": "1.12"},
+            {"id": "8", "desc": "Under 1.5", "odds": "5.00"},
+        ])
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["selection"], "Over 1.5")
+        # Market p = (1/1.12)/(1/1.12+1/5) = 0.8170; model cap 0.90 -> 0.8585.
+        self.assertAlmostEqual(ready[0]["modelP"], 0.8585, places=3)
+        self.assertLess(ready[0]["modelP"], 0.87)
+
+    def test_under_2_5_needs_the_low_average_total_ceiling(self) -> None:
+        # 8/10 under 2.5 gives an 80% under rate, but the two 3-3 games push
+        # the average total to 2.8; the backtest's 2.2 ceiling rejects it.
+        row = self._row([(1, 1)] * 8 + [(3, 3)] * 2, [(1, 1)] * 8 + [(3, 3)] * 2)
+        board = [{
+            "eventId": "sr:match:1", "sport": "Football", "home": "Alpha", "away": "Beta",
+            "tournament": "Premier League",
+            "markets": [{"id": "18", "specifier": "total=2.5", "outcomes": [
+                {"id": "7", "desc": "Over 2.5", "odds": "2.00"},
+                {"id": "8", "desc": "Under 2.5", "odds": "1.80"},
+            ]}],
+        }]
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(ready, [])
+
+        low = self._row([(1, 1)] * 10, [(1, 1)] * 10)
+        with patch("linecraft.espn.research_fixtures", return_value=[low]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="probability")
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["selection"], "Under 2.5")
+        self.assertEqual(ready[0]["specifier"], "total=2.5")
+
+    def test_goals_first_uses_dc_only_when_no_goal_pick_is_supported(self) -> None:
+        # Supported Over 1.5 goals AND a supported Home or Draw paying 2.50
+        # (> 1.30): goals stay first, the higher DC price does not override.
+        row = self._row([(2, 1)] * 10, [(0, 2)] * 10)
+        board = [
+            {
+                "eventId": "sr:match:1", "sport": "Football", "home": "Alpha", "away": "Beta",
+                "tournament": "Premier League",
+                "markets": [
+                    {"id": "18", "specifier": "total=1.5", "outcomes": [
+                        {"id": "7", "desc": "Over 1.5", "odds": "1.30"},
+                        {"id": "8", "desc": "Under 1.5", "odds": "3.50"},
+                    ]},
+                    {"id": "19", "specifier": "total=1.5", "outcomes": [
+                        {"id": "21", "desc": "Over 1.5", "odds": "1.30"},
+                    ]},
+                    {"id": "10", "specifier": "", "outcomes": [
+                        {"id": "11", "desc": "Home or Draw", "odds": "2.50"},
+                    ]},
+                ],
+            },
+        ]
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="goals_first")
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["selection"], "Over 1.5")
+        self.assertIn(ready[0]["marketId"], ("18", "19"))
+        # No goals qualify (0% Over 1.5, nobody scores 2+): the draw-covering
+        # Home or Draw is the fallback.
+        fallback = self._row([(1, 0)] * 7 + [(0, 0)] * 3, [(0, 1)] * 7 + [(0, 0)] * 3)
+        with patch("linecraft.espn.research_fixtures", return_value=[fallback]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board, rank_by="goals_first")
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["marketId"], "10")
+        self.assertEqual(ready[0]["selection"], "Home or Draw")
+
+    def test_team_goals_use_the_same_score_scale_and_report_observed_form(self) -> None:
+        # A supported home Over 1.5 (8/10 scored 2+) against a weaker total:
+        # its score includes the same form bonus as a total, so it wins.
+        row = self._row([(3, 1)] * 8 + [(1, 1)] * 2, [(0, 2)] * 8 + [(1, 1)] * 2)
+        board = [
+            {
+                "eventId": "sr:match:1", "sport": "Football", "home": "Alpha", "away": "Beta",
+                "tournament": "Premier League",
+                "markets": [
+                    {"id": "18", "specifier": "total=1.5", "outcomes": [
+                        {"id": "7", "desc": "Over 1.5", "odds": "1.30"},
+                        {"id": "8", "desc": "Under 1.5", "odds": "3.50"},
+                    ]},
+                    {"id": "19", "specifier": "total=1.5", "outcomes": [
+                        {"id": "21", "desc": "Over 1.5", "odds": "1.30"},
+                    ]},
+                ],
+            },
+        ]
+        with patch("linecraft.espn.research_fixtures", return_value=[row]), patch("linecraft.espn.h2h", return_value=[]):
+            keeps, ready = totals.best_per_game([], board)
+        self.assertEqual(len(ready), 1)
+        self.assertEqual(ready[0]["marketId"], "19")
+        self.assertEqual(ready[0]["selection"], "Over 1.5")
+        self.assertAlmostEqual(ready[0]["formRate"], 0.8, places=3)
+
     def test_draw_or_away_only_when_draw_prone_and_away_is_more_unbeaten(self) -> None:
         base = [{
             "id": "10",

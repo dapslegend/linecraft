@@ -82,7 +82,7 @@ Kept as a technique name for compatibility. The original rule took total Over 3.
 
 ### One best event per game (`technique: "per-game"`)
 
-Picks exactly one outcome for every game that matches a live Sporty line. Last-five form sets the expected total, recent H2H is a confirmation/tie-break signal, and the highest combined score of edge and hit rate wins. Total Over is only ever 1.5 and Under only ever 2.5; team goals are Over 1.5 with away Over 2.5 banned; double chances need a 70%+ observed unbeaten rate. `max_legs` must be raised to cover the whole board. This produces a very large accumulator — the combined odds are enormous and a single miss kills the slip.
+Picks exactly one outcome for every game that matches a live Sporty line. Last-five form sets the expected total, recent H2H is a confirmation/tie-break signal, and the highest combined score of edge and hit rate wins. Total Over is only ever 1.5 and Under only ever 2.5 (Under also needs the backtest's 2.2 average-total ceiling); team goals are Over 1.5 with away Over 2.5 banned; double chances need a 70%+ observed unbeaten rate and are a fallback only. The Poisson estimate is capped at the observed ten-game rate plus ten points (and 0.90) before the 50/50 market blend, so a hot scoring run cannot report near-certainty for an ~80% historical bucket. `max_legs` must be raised to cover the whole board. This produces a very large accumulator — the combined odds are enormous and a single miss kills the slip.
 
 Set `sure_legs` (or pass `--sure-legs 15`) to cut that board down to the highest-probability legs. Ranking uses the blended win probability plus form/H2H hit rates, never the odds, so longshots are dropped even when they carry a bigger edge. It is a relative ranking, not a guarantee: fifteen legs still means a low all-win chance.
 
@@ -100,7 +100,7 @@ The active decision tree, driven by the ledger and the 8,748-match backtest. Tot
 
 ### Mixed goals + double chance (`technique: "mixed"`)
 
-Kept as a technique name for compatibility. It routes through the per-game picker in `goals_first` mode: one leg per game, goals preferred over a low double chance, with the same global line policy (Over 1.5 / Under 2.5), minimum odds and blended probability. Sporty requests are paced with backoff because bursts are rate-limited (bizCode 19411).
+Kept as a technique name for compatibility. It routes through the per-game picker in `goals_first` mode: one leg per game, goals always preferred when any is supported, with a double chance used only as a fallback when no goal pick is verified, under the same global line policy (Over 1.5 / Under 2.5), minimum odds and blended probability. Sporty requests are paced with backoff because bursts are rate-limited (bizCode 19411).
 
 ## Test
 
