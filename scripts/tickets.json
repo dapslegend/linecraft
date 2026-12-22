@@ -6958,6 +6958,283 @@
    },
    "state": "LOST",
    "odds_booked": true
+  },
+  {
+   "code": "RUYRAK",
+   "algo": "xmas-expansion",
+   "date": "2026-12-22",
+   "legs": [
+    [
+     "Aston Villa",
+     "Leeds United",
+     "10",
+     "Home or Draw",
+     null,
+     1.35
+    ],
+    [
+     "Stoke City",
+     "Wrexham AFC",
+     "10",
+     "Home or Draw",
+     null,
+     1.3
+    ],
+    [
+     "Huddersfield",
+     "Blackpool FC",
+     "19",
+     "Over",
+     1.5,
+     1.37
+    ],
+    [
+     "Milton Keynes Dons",
+     "Leyton Orient London",
+     "10",
+     "Home or Draw",
+     null,
+     1.22
+    ],
+    [
+     "Oxford United",
+     "Plymouth Argyle",
+     "10",
+     "Home or Draw",
+     null,
+     1.28
+    ],
+    [
+     "Chesterfield FC",
+     "Northampton Town",
+     "10",
+     "Home or Draw",
+     null,
+     1.16
+    ],
+    [
+     "Crawley Town",
+     "Gillingham FC",
+     "10",
+     "Home or Draw",
+     null,
+     1.53
+    ],
+    [
+     "Exeter City",
+     "Newport County",
+     "10",
+     "Home or Draw",
+     null,
+     1.37
+    ],
+    [
+     "Fulham",
+     "Brighton",
+     "10",
+     "Home or Draw",
+     null,
+     1.84
+    ],
+    [
+     "Newcastle",
+     "Man City",
+     "10",
+     "Home or Draw",
+     null,
+     1.9
+    ],
+    [
+     "Melbourne City FC",
+     "Auckland FC",
+     "10",
+     "Home or Draw",
+     null,
+     1.28
+    ],
+    [
+     "FC Sudtirol Bolzano",
+     "Carrarese Calcio",
+     "10",
+     "Home or Draw",
+     null,
+     1.41
+    ],
+    [
+     "Sydney FC",
+     "Macarthur FC",
+     "10",
+     "Home or Draw",
+     null,
+     1.25
+    ],
+    [
+     "Gil Vicente Barcelos",
+     "FC Arouca",
+     "10",
+     "Home or Draw",
+     null,
+     1.29
+    ],
+    [
+     "Tottenham",
+     "Brighton",
+     "10",
+     "Home or Draw",
+     null,
+     1.47
+    ],
+    [
+     "Brisbane Roar FC",
+     "Perth Glory FC",
+     "10",
+     "Home or Draw",
+     null,
+     1.24
+    ],
+    [
+     "Newcastle",
+     "Nottingham Forest",
+     "10",
+     "Home or Draw",
+     null,
+     1.33
+    ],
+    [
+     "Cheltenham Town",
+     "Port Vale",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Salford City",
+     "Grimsby Town",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "Club Brugge",
+     "Royal Charleroi SC",
+     "18",
+     "Over",
+     1.5,
+     1.11
+    ],
+    [
+     "RSC Anderlecht",
+     "St. Truidense VV",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Everton",
+     "Man City",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Charlton Athletic",
+     "Southampton",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Virtus Entella",
+     "Benevento Calcio",
+     "18",
+     "Over",
+     1.5,
+     1.36
+    ],
+    [
+     "Tranmere Rovers FC",
+     "Accrington Stanley",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "West Ham",
+     "Norwich",
+     "18",
+     "Over",
+     1.5,
+     1.19
+    ],
+    [
+     "Aston Villa",
+     "Liverpool",
+     "18",
+     "Over",
+     1.5,
+     1.11
+    ],
+    [
+     "Luton",
+     "Bromley FC",
+     "18",
+     "Over",
+     1.5,
+     1.12
+    ],
+    [
+     "Rotherham United",
+     "Rochdale AFC",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Olympiacos",
+     "AEK Athens",
+     "18",
+     "Over",
+     1.5,
+     1.28
+    ],
+    [
+     "Fleetwood Town",
+     "Crewe Alexandra",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Modena FC",
+     "Palermo FC",
+     "18",
+     "Over",
+     1.5,
+     1.24
+    ],
+    [
+     "Crystal Palace",
+     "Arsenal",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ]
+   ],
+   "odds_booked": true,
+   "reconstructed": true,
+   "tally": {
+    "pending": 33
+   },
+   "state": "OPEN"
   }
  ]
 }
