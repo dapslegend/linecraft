@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import re
 import unicodedata
+from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from typing import Any
 
@@ -77,6 +78,13 @@ EDGE_UNDER_MAX = 2.2  # both teams average at most 2.2 total goals
 TARGET_MIN_AVG = 2.0
 TARGET_HITS = 1
 TARGET_LINES = (1.5,)
+
+# Expansion pool: extra Over 1.5 legs after the best-ROI core is kept.
+# Inside the 80%+ ten-game over-form gate the 8,748-match replay hits 80.0%
+# overall; candidates clearing 0-1 of these flags hit 75.7%, 2 flags 80.1%,
+# 3 flags 82.0%, 4 flags 84.8% and 5+ flags 85.4-85.6%. Two flags is the
+# expansion floor; 0-1 flags fall below the gate baseline and are skipped.
+EXPANSION_MIN_SCORE = 2
 
 NOISE = {"fc", "afc", "cf", "sc", "sfk", "club", "the", "cd", "ss", "as", "ac"}
 ALIASES = {
@@ -1176,6 +1184,204 @@ def best_per_game(
         keeps.append(keep)
         ready_rows.append(ready)
     return keeps, ready_rows
+
+
+def dc_win_shares(grid: dict[str, Any]) -> dict[str, float] | None:
+    """Devig the Double Chance market into home/draw/away win shares.
+
+    DC prices cover H+D, H+A and D+A. Normalising those three probabilities
+    to sum to 1 halves the true win shares, so P(H) = q_HD + q_HA - q_DA
+    (and likewise for draw and away). Returns None unless all three DC
+    outcomes are priced above 1.0.
+    """
+    odds: dict[str, float] = {}
+    for market in grid.get("markets") or []:
+        if not isinstance(market, dict):
+            continue
+        if str(market.get("id") or market.get("marketId") or "") != "10":
+            continue
+        for out in market.get("outcomes") or []:
+            if not isinstance(out, dict):
+                continue
+            desc = str(out.get("desc") or out.get("name") or "").strip().lower()
+            try:
+                price = float(out.get("odds"))
+            except (TypeError, ValueError):
+                continue
+            if price > 1.0:
+                odds[desc] = price
+    keys = ("home or draw", "home or away", "draw or away")
+    if not all(k in odds for k in keys):
+        return None
+    inv = {k: 1.0 / odds[k] for k in keys}
+    total = sum(inv.values())
+    q_hd, q_ha, q_da = (inv[k] / total for k in keys)
+    return {
+        "home": q_hd + q_ha - q_da,
+        "draw": q_hd + q_da - q_ha,
+        "away": q_ha + q_da - q_hd,
+    }
+
+
+def _ten_game_rates(games: list[dict[str, Any]]) -> dict[str, float]:
+    """Observed ten-game rates from a newest-first ESPN games list."""
+    sample = list(games or [])[:10]
+    n = len(sample)
+    if not n:
+        return {"n": 0, "gf": 0.0, "score2": 0.0, "cs": 0.0, "concede": 0.0}
+    return {
+        "n": n,
+        "gf": sum(int(g.get("gf") or 0) for g in sample) / n,
+        "score2": sum(1 for g in sample if int(g.get("gf") or 0) >= 2) / n,
+        "cs": sum(1 for g in sample if int(g.get("ga") or 0) == 0) / n,
+        "concede": sum(1 for g in sample if int(g.get("ga") or 0) >= 1) / n,
+    }
+
+
+def expansion_score(
+    home_games: list[dict[str, Any]],
+    away_games: list[dict[str, Any]],
+    fav_prob: float = 0.0,
+    fav_home: bool = False,
+) -> tuple[int, list[str]]:
+    """Count ten-game evidence flags for an extra Over 1.5 expansion leg.
+
+    Only used after the best-ROI core is kept and the slip needs more Over
+    1.5 legs up to the leg cap. Flags are observed ten-game form facts;
+    the 8,748-match replay inside the 80%+ over-form gate (80.0% baseline)
+    hits 80.1% at 2 flags, 82.0% at 3, 84.8% at 4 and 85.4-85.6% at 5+.
+    Two flags is the minimum for expansion; higher scores rank first.
+    ``fav_prob``/``fav_home`` come from ``dc_win_shares``. Returns the flag
+    count and the list of flags that fired.
+    """
+    home = _ten_game_rates(home_games)
+    away = _ten_game_rates(away_games)
+    if home["n"] < MIN_GAMES or away["n"] < MIN_GAMES:
+        return 0, []
+    flags: list[str] = []
+    if away["gf"] >= 1.6 and away["cs"] <= 0.3:
+        flags.append("away-scoring-leaky")
+    if away["gf"] >= 2.0 or away["score2"] >= 0.7:
+        flags.append("away-high-scoring")
+    if away["score2"] >= 0.8:
+        flags.append("away-scores-two-often")
+    if home["concede"] >= 0.8 and away["concede"] >= 0.8 and away["gf"] >= 1.3:
+        flags.append("both-concede")
+    fav_gf = home["gf"] if fav_home else away["gf"]
+    if fav_prob >= 0.60 and fav_gf >= 1.6:
+        flags.append("favourite-scoring")
+    if home["score2"] >= 0.7:
+        flags.append("home-scores-two-often")
+    if away["gf"] >= 1.6:
+        flags.append("away-scores-1.6")
+    if away["cs"] <= 0.2:
+        flags.append("away-rarely-clean-sheet")
+    return len(flags), flags
+
+
+def _utc_datetime(value: Any) -> datetime | None:
+    """Parse an ISO kickoff into an aware UTC datetime, or None."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if text.endswith(("Z", "z")):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def select_expansion(
+    kept: list[dict[str, Any]],
+    pool: list[dict[str, Any]],
+    *,
+    cap: int = 35,
+    min_score: int = EXPANSION_MIN_SCORE,
+    now: datetime | None = None,
+    window_end: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Pick extra Over 1.5 legs, ranked by ten-game expansion score.
+
+    Kept legs are left untouched and count toward ``cap``. Every pool row
+    must carry an integer ``expansionScore`` from ``expansion_score`` and be
+    a board-matched Over 1.5 row (market 18, specifier total=1.5, selection
+    Over 1.5). Candidates are skipped when they fail the global policy or
+    odds floor, kick off at or before ``now`` (default: current UTC) or after
+    ``window_end``, or reuse an event/ESPN id from the kept legs or an earlier
+    pick. Ties break on model probability, kickoff, club names and event id so
+    identical inputs always give the identical slip.
+    """
+    slots = int(cap) - len(kept)
+    if slots <= 0:
+        return []
+    now_utc = _utc_datetime((now or datetime.now(timezone.utc)).isoformat())
+    if now_utc is None:
+        return []
+    end_utc = _utc_datetime(window_end.isoformat()) if window_end is not None else None
+    if window_end is not None and end_utc is None:
+        return []
+
+    seen_event = {str(r.get("eventId")) for r in kept if r.get("eventId") not in (None, "")}
+    seen_espn = {str(r.get("espnEventId")) for r in kept if r.get("espnEventId") not in (None, "")}
+
+    candidates: list[tuple[int, float, datetime, str, str, str, str, dict[str, Any]]] = []
+    for row in pool:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get("marketId") or "") != TOTALS_MARKET:
+            continue
+        if str(row.get("selection") or "").strip().lower() != "over 1.5":
+            continue
+        specifier = re.sub(r"\s+", "", str(row.get("specifier") or "")).lower()
+        if specifier != "total=1.5":
+            continue
+        if not selection_allowed(TOTALS_MARKET, "over", TOTAL_OVER_LINE):
+            continue
+        try:
+            odds = float(row.get("odds"))
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(odds) or odds < MIN_ODDS:
+            continue
+        try:
+            score = int(row.get("expansionScore"))
+        except (TypeError, ValueError):
+            continue
+        if score < min_score:
+            continue
+        event_id = str(row.get("eventId") or "").strip()
+        if not event_id:
+            continue
+        espn_id = str(row.get("espnEventId") or "").strip()
+        kickoff = _utc_datetime(row.get("date"))
+        if kickoff is None or kickoff <= now_utc or (end_utc is not None and kickoff > end_utc):
+            continue
+        if event_id in seen_event or (espn_id and espn_id in seen_espn):
+            continue
+        try:
+            model_p = float(row.get("modelP") or 0.0)
+        except (TypeError, ValueError):
+            model_p = 0.0
+        home = str(row.get("home") or "").casefold()
+        away = str(row.get("away") or "").casefold()
+        candidates.append((score, model_p, kickoff, home, away, event_id, espn_id, row))
+
+    candidates.sort(key=lambda item: (-item[0], -item[1], item[2], item[3], item[4], item[5], item[6]))
+    added: list[dict[str, Any]] = []
+    for _, _, _, _, _, event_id, espn_id, row in candidates:
+        if len(added) >= slots:
+            break
+        if event_id in seen_event or (espn_id and espn_id in seen_espn):
+            continue
+        added.append(row)
+        seen_event.add(event_id)
+        if espn_id:
+            seen_espn.add(espn_id)
+    return added
 
 
 def _score_probabilities(lh: float, la: float) -> tuple[float, float, float]:

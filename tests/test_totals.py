@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 from linecraft import totals
@@ -720,6 +721,140 @@ class BestPerGameTests(unittest.TestCase):
             keeps, ready = totals.best_per_game([], board, rank_by="probability")
         self.assertEqual(keeps, [])
         self.assertEqual(ready, [])
+
+
+class ExpansionTests(unittest.TestCase):
+    @staticmethod
+    def _games(pairs):
+        return [{"gf": gf, "ga": ga, "total": gf + ga, "date": "2026-12-01", "homeAway": "home"} for gf, ga in pairs]
+
+    def test_dc_win_shares_devigs_three_way_from_double_chance(self) -> None:
+        grid = {"markets": [{"id": "10", "outcomes": [
+            {"desc": "Home or Draw", "odds": "1.30"},
+            {"desc": "Home or Away", "odds": "1.40"},
+            {"desc": "Draw or Away", "odds": "2.20"},
+        ]}]}
+        out = totals.dc_win_shares(grid)
+        self.assertIsNotNone(out)
+        self.assertAlmostEqual(out["home"] + out["draw"] + out["away"], 1.0, places=9)
+        self.assertAlmostEqual(out["home"], 0.5309, places=4)
+        self.assertAlmostEqual(out["draw"], 0.2629, places=4)
+        self.assertAlmostEqual(out["away"], 0.2062, places=4)
+
+    def test_dc_win_shares_needs_all_three_outcomes(self) -> None:
+        grid = {"markets": [{"id": "10", "outcomes": [{"desc": "Home or Draw", "odds": "1.30"}]}]}
+        self.assertIsNone(totals.dc_win_shares(grid))
+
+    def test_expansion_score_counts_the_ten_game_flags(self) -> None:
+        home = self._games([(2, 1)] * 8 + [(0, 0)] * 2)
+        away = self._games([(3, 1)] * 7 + [(0, 1), (0, 1), (1, 0)])
+        score, flags = totals.expansion_score(home, away, fav_prob=0.62, fav_home=True)
+        self.assertEqual(score, 7)
+        self.assertEqual(flags, [
+            "away-scoring-leaky", "away-high-scoring", "both-concede",
+            "favourite-scoring", "home-scores-two-often", "away-scores-1.6",
+            "away-rarely-clean-sheet",
+        ])
+
+    def test_expansion_flags_follow_favourite_side_and_elite_away_scoring(self) -> None:
+        home = self._games([(1, 1)] * 10)
+        away = self._games([(2, 0)] * 8 + [(0, 1)] * 2)
+        score, flags = totals.expansion_score(home, away, fav_prob=0.65, fav_home=True)
+        # Away scores 2+ in 8/10 so high-scoring flags fire, but their 8/10
+        # clean-sheet record is not leaky; the home favourite averages 1.0.
+        self.assertEqual(flags, ["away-high-scoring", "away-scores-two-often", "away-scores-1.6"])
+        self.assertEqual(score, 2 + 1)
+        score2, flags2 = totals.expansion_score(home, away, fav_prob=0.65, fav_home=False)
+        self.assertEqual(score2, 4)
+        self.assertIn("favourite-scoring", flags2)
+
+    def test_expansion_clean_sheet_thresholds(self) -> None:
+        home = self._games([(1, 1)] * 10)
+        # Away keeps 3/10 clean sheets: scoring-leaky fires (<=.3) but the
+        # "rarely keeps a clean sheet" flag (<=.2) does not.
+        away = self._games([(2, 0)] * 3 + [(2, 1)] * 7)
+        _, flags = totals.expansion_score(home, away)
+        self.assertIn("away-scoring-leaky", flags)
+        self.assertNotIn("away-rarely-clean-sheet", flags)
+        # One more clean sheet (4/10) breaks the <=.3 pairing too.
+        away4 = self._games([(2, 0)] * 4 + [(2, 1)] * 6)
+        _, flags4 = totals.expansion_score(home, away4)
+        self.assertNotIn("away-scoring-leaky", flags4)
+
+    def test_expansion_score_ignores_thin_samples(self) -> None:
+        games = self._games([(3, 0)] * 3)
+        self.assertEqual(totals.expansion_score(games, games), (0, []))
+
+    @staticmethod
+    def _leg(event_id, espn_id, score, p=0.75, odds="1.25", date="2026-12-26T15:00Z", **extra):
+        row = {
+            "eventId": event_id,
+            "espnEventId": espn_id,
+            "marketId": "18",
+            "selection": "Over 1.5",
+            "specifier": "total=1.5",
+            "odds": odds,
+            "modelP": p,
+            "expansionScore": score,
+            "date": date,
+            "home": "Home",
+            "away": "Away",
+        }
+        row.update(extra)
+        return row
+
+    def test_select_expansion_ranks_by_score_then_probability_and_caps(self) -> None:
+        now = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+        end = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        kept = [{"eventId": "sr:match:kept", "espnEventId": "1"}]
+        pool = [
+            self._leg("sr:match:a", "10", 4, p=0.80),
+            self._leg("sr:match:b", "11", 5, p=0.70),
+            self._leg("sr:match:c", "12", 5, p=0.90),
+            self._leg("sr:match:d", "13", 6, p=0.50, date="2026-12-28T12:00Z"),
+        ]
+        added = totals.select_expansion(kept, pool, cap=4, now=now, window_end=end)
+        self.assertEqual([r["eventId"] for r in added], ["sr:match:d", "sr:match:c", "sr:match:b"])
+
+    def test_select_expansion_keeps_score_floor_dupes_and_date_window(self) -> None:
+        now = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+        end = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        kept = [{"eventId": "sr:match:kept", "espnEventId": "1"}]
+        pool = [
+            self._leg("sr:match:wrong-market", "20", 5, marketId="19"),
+            self._leg("sr:match:wrong-line", "21", 5, selection="Over 2.5", specifier="total=2.5"),
+            self._leg("sr:match:wrong-spec", "22", 5, specifier="total=3.5"),
+            self._leg("sr:match:short-odds", "23", 5, odds="1.09"),
+            self._leg("sr:match:low-score", "24", 1),
+            self._leg("sr:match:started", "25", 5, date="2026-12-22T12:00Z"),
+            self._leg("sr:match:late", "26", 5, date="2027-01-02T12:00Z"),
+            self._leg("sr:match:no-date", "27", 5, date=""),
+            self._leg("sr:match:kept", "28", 6),
+            self._leg("sr:match:kept-espn", "1", 6),
+            self._leg("sr:match:dup", "30", 4, p=0.90),
+            self._leg("sr:match:dup", "30", 5, p=0.60),
+            self._leg("sr:match:floor", "31", 2, p=0.80),
+        ]
+        added = totals.select_expansion(kept, pool, cap=3, now=now, window_end=end)
+        self.assertEqual([r["eventId"] for r in added], ["sr:match:dup", "sr:match:floor"])
+        strict = totals.select_expansion(kept, pool, cap=3, min_score=3, now=now, window_end=end)
+        self.assertEqual([r["eventId"] for r in strict], ["sr:match:dup"])
+
+    def test_select_expansion_tie_breaks_by_kickoff_and_stops_at_cap(self) -> None:
+        now = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+        end = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        kept = [{"eventId": "sr:match:k1", "espnEventId": "1"}, {"eventId": "sr:match:k2", "espnEventId": "2"}]
+        pool = [
+            self._leg("sr:match:later", "40", 4, p=0.80, date="2026-12-27T15:00Z"),
+            self._leg("sr:match:earlier", "41", 4, p=0.80, date="2026-12-26T15:00Z"),
+        ]
+        self.assertEqual(totals.select_expansion(kept, pool, cap=2, now=now, window_end=end), [])
+        added = totals.select_expansion(kept, pool, cap=3, now=now, window_end=end)
+        self.assertEqual([r["eventId"] for r in added], ["sr:match:earlier"])
+        # A naive local datetime is treated as UTC, not rejected.
+        naive_now = datetime(2026, 12, 22, 12, 0)
+        naive_added = totals.select_expansion(kept, pool, cap=3, now=naive_now, window_end=end)
+        self.assertEqual([r["eventId"] for r in naive_added], ["sr:match:earlier"])
 
 
 class RatingTests(unittest.TestCase):
