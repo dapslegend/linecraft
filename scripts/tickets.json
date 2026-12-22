@@ -19,7 +19,8 @@
    "tally": {
     "loss": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "KNYWVE",
@@ -586,7 +587,8 @@
     "loss": 6,
     "win": 9
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "PWC0B6",
@@ -807,7 +809,8 @@
     "win": 14,
     "loss": 12
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "Q4QCG3",
@@ -1289,7 +1292,8 @@
     "win": 19,
     "loss": 12
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "MJM10A",
@@ -1550,7 +1554,8 @@
     "win": 21,
     "loss": 10
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "QGCAQZ",
@@ -1771,7 +1776,8 @@
     "loss": 5,
     "win": 21
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "MBAM58",
@@ -2058,7 +2064,8 @@
     "win": 12,
     "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "ZL0J9P",
@@ -2833,11 +2840,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 23,
-    "pending": 37,
-    "loss": 18
+    "win": 51,
+    "loss": 26,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "Q0PJY8",
@@ -3047,11 +3055,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 5,
-    "pending": 16,
-    "loss": 4
+    "win": 17,
+    "loss": 7,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "Y6A1LE",
@@ -3261,11 +3270,11 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 6,
-    "pending": 12,
-    "loss": 7
+    "win": 15,
+    "loss": 10
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "GBVCGY",
@@ -3475,11 +3484,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 1,
-    "pending": 21,
-    "loss": 3
+    "win": 19,
+    "loss": 5,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "JGNLNE",
@@ -3777,11 +3787,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "loss": 4,
-    "win": 7,
-    "pending": 25
+    "loss": 8,
+    "win": 27,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "KCMYM5",
@@ -4071,11 +4082,11 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 16,
-    "loss": 9,
-    "win": 10
+    "win": 21,
+    "loss": 14
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "MD65NA",
@@ -4205,11 +4216,11 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 1,
-    "pending": 12,
-    "loss": 2
+    "win": 12,
+    "loss": 3
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "Q3SCB0",
@@ -4419,11 +4430,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 4,
-    "pending": 17,
-    "loss": 4
+    "win": 17,
+    "loss": 7,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "SGBNSL",
@@ -4673,11 +4685,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 5,
-    "pending": 22,
-    "loss": 3
+    "win": 22,
+    "loss": 7,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "X6NJ2U",
@@ -5031,11 +5044,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 9,
-    "pending": 28,
-    "loss": 6
+    "win": 30,
+    "loss": 12,
+    "pending": 1
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "YT46F9",
@@ -5165,11 +5179,11 @@
    ],
    "reconstructed": true,
    "tally": {
-    "win": 4,
-    "pending": 8,
-    "loss": 3
+    "win": 10,
+    "loss": 5
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "ZPQDQ4",
@@ -5251,11 +5265,11 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 5,
-    "loss": 2,
-    "win": 2
+    "win": 6,
+    "loss": 3
    },
-   "state": "LOST"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "H14AU5",
@@ -5529,9 +5543,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 33
+    "pending": 29,
+    "win": 2,
+    "loss": 2
    },
-   "state": "OPEN"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "X3M612",
@@ -5879,7 +5896,8 @@
    "tally": {
     "pending": 42
    },
-   "state": "OPEN"
+   "state": "OPEN",
+   "odds_booked": true
   },
   {
    "code": "Y5AJL9",
@@ -6201,9 +6219,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 39
+    "win": 29,
+    "loss": 9,
+    "void": 1
    },
-   "state": "OPEN"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "ZJ7HYT",
@@ -6557,9 +6578,13 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 43
+    "win": 30,
+    "loss": 11,
+    "void": 1,
+    "pending": 1
    },
-   "state": "OPEN"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "MVQH9H",
@@ -6849,9 +6874,12 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 35
+    "pending": 29,
+    "win": 4,
+    "loss": 2
    },
-   "state": "OPEN"
+   "state": "LOST",
+   "odds_booked": true
   },
   {
    "code": "QYYTSQ",
@@ -6925,9 +6953,11 @@
    ],
    "reconstructed": true,
    "tally": {
-    "pending": 8
+    "win": 6,
+    "loss": 2
    },
-   "state": "OPEN"
+   "state": "LOST",
+   "odds_booked": true
   }
  ]
 }

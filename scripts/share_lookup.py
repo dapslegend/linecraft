@@ -358,6 +358,11 @@ def write_ledger(tickets: list[dict[str, Any]]) -> None:
     returns placeholder odds (e.g. 17.0) for already-settled legs, so odds
     recorded in the old ledger are kept when the same leg is still there;
     otherwise settled legs store no odds rather than a fake price.
+
+    ``odds_booked`` marks a ticket whose odds were captured pre-match (live
+    board or a pending read-back). Those prices stay valid after the legs
+    settle, so they are always carried forward. Without the flag a
+    "reconstructed" ticket may hold placeholder prices, which are dropped.
     """
     from datetime import datetime, timezone
 
@@ -366,10 +371,13 @@ def write_ledger(tickets: list[dict[str, Any]]) -> None:
     for ticket in tickets:
         code = str(ticket["shareCode"])
         entry = dict(by_code.get(code) or {})
-        # Only tickets booked by the live scripts carry real odds in the old
-        # ledger. Read-back-imported tickets ("reconstructed") hold Sporty's
-        # placeholder prices for settled legs, so never copy those forward.
-        booked_prior = bool(entry) and str(entry.get("algo") or "") not in ("", "reconstructed")
+        # Only tickets with real pre-match odds carry prices in the old
+        # ledger. Read-back-imported tickets ("reconstructed") can hold
+        # Sporty's placeholder prices for settled legs, so never copy those
+        # forward unless the ticket is flagged as booked.
+        booked_prior = bool(entry) and (
+            bool(entry.get("odds_booked")) or str(entry.get("algo") or "") not in ("", "reconstructed")
+        )
         prior: dict[tuple[str, str, str, str, float | None], Any] = {}
         if booked_prior:
             for old in entry.get("legs") or []:

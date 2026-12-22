@@ -78,6 +78,46 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(rec["legs"][1][5], 1.55)  # pending leg keeps live odds
         self.assertEqual(rec["date"], "2026-12-13")
 
+    def test_booked_odds_survive_settlement(self) -> None:
+        """A ticket recorded from the live board keeps its real prices."""
+        prior = {
+            "tickets": [
+                {
+                    "code": "BOARD1",
+                    "algo": "reconstructed",
+                    "odds_booked": True,
+                    "date": "2026-12-21",
+                    "legs": [
+                        ["Alpha", "Beta", "18", "Over", 1.5, 1.27],
+                        ["Gamma", "Delta", "18", "Over", 1.5, 1.16],
+                    ],
+                }
+            ]
+        }
+        incoming = [
+            {
+                "shareCode": "BOARD1",
+                "createTime": "2026-12-21T10:00:00.000+00:00",
+                "tally": {"win": 1, "loss": 1},
+                "state": "LOST",
+                "legs": [
+                    {"home": "Alpha", "away": "Beta", "marketId": "18", "selection": "Over 1.5", "line": 1.5, "odds": 1.07, "verdict": "win"},
+                    {"home": "Gamma", "away": "Delta", "marketId": "18", "selection": "Over 1.5", "line": 1.5, "odds": 17.0, "verdict": "loss"},
+                ],
+            }
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger_path = Path(tmp) / "tickets.json"
+            ledger_path.write_text(json.dumps(prior), encoding="utf-8")
+            with patch.object(share_lookup, "LEDGER", ledger_path):
+                share_lookup.write_ledger(incoming)
+            saved = json.loads(ledger_path.read_text(encoding="utf-8"))["tickets"][0]
+
+        self.assertEqual(saved["legs"][0][5], 1.27)  # booked price, not 1.07
+        self.assertEqual(saved["legs"][1][5], 1.16)  # booked price, not 17.0
+        self.assertTrue(saved["odds_booked"])
+        self.assertEqual(saved["state"], "LOST")
+
     def test_verdict_reads_string_booleans_from_xml_payloads(self) -> None:
         self.assertEqual(share_lookup._verdict({"is_winning": "true", "match_status": "ended"}), "win")
         self.assertEqual(share_lookup._verdict({"is_winning": "1", "match_status": "ended"}), "win")
