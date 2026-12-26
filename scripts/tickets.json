@@ -7235,6 +7235,198 @@
     "pending": 33
    },
    "state": "OPEN"
+  },
+  {
+   "code": "G6E2MS",
+   "algo": "today-best",
+   "date": "2026-12-26",
+   "legs": [
+    [
+     "Aston Villa",
+     "Leeds United",
+     "10",
+     "Home or Draw",
+     null,
+     1.32
+    ],
+    [
+     "Club Brugge",
+     "Royal Charleroi SC",
+     "18",
+     "Over",
+     1.5,
+     1.11
+    ],
+    [
+     "Celtic",
+     "Motherwell FC",
+     "19",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "Charlton Athletic",
+     "Southampton",
+     "18",
+     "Over",
+     1.5,
+     1.21
+    ],
+    [
+     "Cheltenham Town",
+     "Port Vale",
+     "18",
+     "Over",
+     1.5,
+     1.25
+    ],
+    [
+     "Chesterfield FC",
+     "Northampton Town",
+     "10",
+     "Home or Draw",
+     null,
+     1.14
+    ],
+    [
+     "Crawley Town",
+     "Gillingham FC",
+     "10",
+     "Home or Draw",
+     null,
+     1.55
+    ],
+    [
+     "Exeter City",
+     "Newport County",
+     "10",
+     "Home or Draw",
+     null,
+     1.36
+    ],
+    [
+     "Falkirk FC",
+     "Dundee United",
+     "18",
+     "Over",
+     1.5,
+     1.18
+    ],
+    [
+     "Fleetwood Town",
+     "Crewe Alexandra",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "Fulham",
+     "Brighton",
+     "10",
+     "Home or Draw",
+     null,
+     1.92
+    ],
+    [
+     "Huddersfield",
+     "Blackpool FC",
+     "19",
+     "Over",
+     1.5,
+     1.38
+    ],
+    [
+     "Luton",
+     "Bromley FC",
+     "18",
+     "Over",
+     1.5,
+     1.13
+    ],
+    [
+     "Milton Keynes Dons",
+     "Leyton Orient London",
+     "10",
+     "Home or Draw",
+     null,
+     1.2
+    ],
+    [
+     "Notts County",
+     "Cambridge United",
+     "10",
+     "Home or Draw",
+     null,
+     1.25
+    ],
+    [
+     "Oxford United",
+     "Plymouth Argyle",
+     "10",
+     "Home or Draw",
+     null,
+     1.23
+    ],
+    [
+     "Rotherham United",
+     "Rochdale AFC",
+     "18",
+     "Over",
+     1.5,
+     1.23
+    ],
+    [
+     "Salford City",
+     "Grimsby Town",
+     "18",
+     "Over",
+     1.5,
+     1.17
+    ],
+    [
+     "Stoke City",
+     "Wrexham AFC",
+     "10",
+     "Home or Draw",
+     null,
+     1.31
+    ],
+    [
+     "Tranmere Rovers FC",
+     "Accrington Stanley",
+     "18",
+     "Over",
+     1.5,
+     1.26
+    ],
+    [
+     "West Ham",
+     "Norwich",
+     "18",
+     "Over",
+     1.5,
+     1.2
+    ],
+    [
+     "Kilmarnock FC",
+     "Rangers",
+     "18",
+     "Over",
+     1.5,
+     1.14
+    ],
+    [
+     "Newcastle",
+     "Man City",
+     "10",
+     "Home or Draw",
+     null,
+     1.8
+    ]
+   ],
+   "odds_booked": true
   }
  ]
 }
